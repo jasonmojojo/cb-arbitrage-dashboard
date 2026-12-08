@@ -1,0 +1,8 @@
+{
+  "127033.SZ": {
+    "name": "中装转2",
+    "reason": "用户反馈已退市（2026-11-23），待 Tushare 官方 cb_basic.delist_date 核验",
+    "source": "user_feedback",
+    "added_at": "2026-11-23"
+  }
+}
