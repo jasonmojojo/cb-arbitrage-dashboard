@@ -1,0 +1,47 @@
+  /* 进门验证 · 五子棋挑战 */
+  .gate-mask{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+    padding:20px;background:rgba(31,35,41,.62);backdrop-filter:blur(8px)}
+  .gate-mask.hide{display:none}
+  .gate-card{width:100%;max-width:430px;background:var(--card);border:1px solid var(--border);
+    border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.28);padding:22px 26px 20px;text-align:center;
+    animation:gate-in .25s ease-out}
+  @keyframes gate-in{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+  .gate-cat{font-size:38px;line-height:1;margin-bottom:6px}
+  .gate-eyebrow{font-size:11px;letter-spacing:2px;color:var(--accent);font-weight:700}
+  .gate-q{font-size:21px;font-weight:800;margin:8px 0 4px}
+  .gate-hint{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+  .gate-status{min-height:22px;font-size:13px;font-weight:700;color:var(--accent);margin:6px 0 8px}
+  .gate-board-wrap{display:flex;justify-content:center}
+  #gateBoard{background:#f2d9a7;border-radius:8px;box-shadow:inset 0 0 0 1px #d8b878;
+    cursor:pointer;max-width:100%;height:auto;touch-action:manipulation}
+  .gate-actions{display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+  /* 斗地主 · 地狱难度 */
+  .ddz-seat{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);
+    background:#faf6ef;border:1px solid var(--border);border-radius:8px;padding:5px 9px;margin-bottom:6px;text-align:left}
+  .ddz-seat b{color:var(--ink)}
+  .ddz-back{font-size:15px;color:var(--accent);letter-spacing:-3px;margin-right:2px}
+  .ddz-last{font-size:12px;color:var(--ink);background:#fff;border:1px dashed var(--border);
+    border-radius:8px;padding:6px 8px;margin:6px 0;min-height:18px;word-break:break-all}
+  #ddzHand{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:8px 0 2px;min-height:48px}
+  .ddz-card{font-size:12px;font-weight:800;line-height:1.15;padding:6px 7px;min-width:34px;color:#1f2329;
+    background:#fff;border:1px solid #cfd3d9;border-radius:6px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .ddz-card.red{color:#b3261e}
+  .ddz-card.sel{transform:translateY(-9px);border-color:var(--accent);box-shadow:0 0 0 2px rgba(179,39,45,.18)}
+  .ddz-bottom{font-size:12px;color:var(--muted);margin-bottom:4px}
+  .ddz-level-row{font-size:11.5px;color:var(--muted);margin:0 0 6px}
+  .gate-btn.level{padding:3px 10px;font-size:11.5px;border-radius:7px}
+  .gate-btn.level.super{background:#8a1f27;color:#fff;border:1px solid #8a1f27}
+  .gate-btn.level.hell{background:#fff;color:var(--muted);border:1px solid var(--border)}
+  .gate-btn{padding:9px 18px;font-size:13.5px;font-weight:700;color:#fff;background:var(--accent);
+    border:none;border-radius:9px;cursor:pointer}
+  .gate-btn.ghost{background:#fff;color:var(--muted);border:1px solid var(--border)}
+  .gate-btn:hover{filter:brightness(.95)}
+  .hide{display:none}
+  .gate-quiz-q{font-size:19px;font-weight:800;margin:14px 0 6px;color:var(--ink)}
+  .gate-quiz-hint{font-size:12.5px;color:var(--muted);margin-bottom:14px}
+  .gate-form{display:flex;gap:8px}
+  .gate-input{flex:1;min-width:0;padding:10px 12px;font-size:14px;border:1px solid var(--border);
+    border-radius:9px;outline:none;background:#fff;color:var(--ink)}
+  .gate-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(179,39,45,.12)}
+  .gate-msg{min-height:18px;margin-top:10px;font-size:12.5px;color:var(--red)}
+  body.gate-locked{overflow:hidden}
