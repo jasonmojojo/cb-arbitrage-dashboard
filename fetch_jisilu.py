@@ -31,9 +31,18 @@ def fetch(url):
         "Accept-Language": "zh-CN,zh;q=0.9",
         "X-Requested-With": "XMLHttpRequest",
     }
-    r = urllib.request.urlopen(urllib.request.Request(url, headers=H), timeout=40)
-    raw = r.read()
-    return json.loads(raw.decode("utf-8"))
+    # 集思录偶发连接超时（尤其云端数据中心出口），重试几次再判定失败。
+    last = None
+    for attempt in range(4):
+        try:
+            r = urllib.request.urlopen(urllib.request.Request(url, headers=H), timeout=25)
+            raw = r.read()
+            return json.loads(raw.decode("utf-8"))
+        except Exception as e:
+            last = e
+            if attempt < 3:
+                time.sleep(3 * (attempt + 1))
+    raise RuntimeError("jisilu fetch failed after 4 attempts: %r" % (last,))
 
 
 if __name__ == "__main__":
