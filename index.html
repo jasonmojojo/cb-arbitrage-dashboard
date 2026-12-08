@@ -1,0 +1,2455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>转债策略--喵喵看板 · 2026-12-08</title>
+<style>
+  :root{
+    --bg:#f4f5f7; --card:#ffffff; --border:#e4e7ec; --ink:#1f2329; --muted:#6b7280;
+    --red:#c6272e; --red-soft:#fbe9ea; --up:#d93025; --down:#12924a; --accent:#b3272d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.6;padding:28px 18px 56px}
+  .wrap{max-width:1280px;margin:0 auto}
+  header{margin-bottom:18px}
+  .eyebrow{font-size:12px;letter-spacing:2px;color:var(--accent);font-weight:700;text-transform:uppercase}
+  h1{font-size:29px;font-weight:800;margin:6px 0 8px;letter-spacing:-.5px}
+  .subtitle{color:var(--muted);font-size:14px}
+  .caliber{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .caliber span{background:var(--card);border:1px solid var(--border);border-radius:999px;
+    padding:5px 13px;font-size:12px;color:#444}
+  .caliber b{color:var(--accent)}
+
+  /* 临期债每日提醒 · 首屏醒目 */
+  .alert{background:linear-gradient(135deg,#fff6f4 0%,#fff 42%);border:1px solid #f3c9c4;border-left:5px solid var(--red);
+    border-radius:14px;margin:0 0 22px;box-shadow:0 4px 18px rgba(198,39,46,.08);overflow:hidden}
+  .alert-h{display:flex;align-items:center;gap:10px;padding:14px 20px 10px;flex-wrap:wrap}
+  .bell{width:30px;height:30px;border-radius:9px;background:var(--red);color:#fff;display:inline-flex;
+    align-items:center;justify-content:center;font-size:16px}
+  .alert-title{font-size:18px;font-weight:800;color:var(--accent)}
+  .alert-date{margin-left:auto;font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--border);
+    border-radius:999px;padding:4px 11px}
+  .alert-lead{padding:0 20px 12px;font-size:13px;color:#5c4a2e}
+  .alert-lead b{color:var(--accent);font-weight:800}
+  .alert-stat{display:inline-flex;gap:16px;flex-wrap:wrap;margin-top:4px}
+  .alert-stat span{background:#fff;border:1px solid #f3d9d6;border-radius:8px;padding:3px 10px;font-size:12px;color:#7a4b48}
+  .alert-table-wrap{overflow-x:auto;border-top:1px solid #f3d9d6}
+  .alert-table{width:100%;border-collapse:collapse;font-size:13px;min-width:840px}
+  .alert-table thead th{background:#fff8f7;text-align:left;padding:9px 12px;font-size:12px;color:#9a5a56;
+    font-weight:700;border-bottom:1px solid #f3d9d6;white-space:nowrap}
+  .alert-table tbody td{padding:9px 12px;border-bottom:1px solid #fdeeeb;white-space:nowrap}
+  .alert-table tbody tr:last-child td{border-bottom:none}
+  .alert-note{background:#fff9f2;border-top:1px solid #f3d9d6;padding:11px 20px;font-size:12px;color:#7a5a34;line-height:1.7}
+  .alert-note b{color:#a8550a}
+  .op-badge{display:inline-block;padding:3px 9px;border-radius:7px;font-weight:800;font-size:13px}
+  .op-good{background:var(--accent);color:#fff} .op-mid{background:var(--red-soft);color:var(--accent)}
+  .op-low{background:#f6f7f8;color:#555}
+
+  /* 高抛低吸策略 */
+  .strategy{background:linear-gradient(135deg,#fff9f4 0%,#fff 46%);border:1px solid #f0d8b8;border-left:5px solid #d98a00;
+    border-radius:14px;margin:0 0 22px;box-shadow:0 3px 14px rgba(217,138,0,.07);overflow:hidden}
+  .strategy .panel-h::before{background:#d98a00}
+  .strategy .panel-b{padding:16px 20px 18px}
+  .strat-rule{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .strat-rule span{background:#fff;border:1px solid #f0d8b8;border-radius:999px;padding:5px 13px;font-size:12px;color:#7a5a2e}
+  .strat-rule b{color:#b26a00}
+  .strat-stat{display:inline-flex;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+  .strat-stat span{background:#fff;border:1px solid #f0d8b8;border-radius:8px;padding:3px 10px;font-size:12px;color:#7a5a2e}
+  .strat-stat b{font-size:14px}
+  .sig-badge{display:inline-block;padding:3px 11px;border-radius:7px;font-weight:800;font-size:12px}
+  .sig-buy{background:#fdf0e0;color:#b26a00;border:1px solid #f5d9ac}
+  .sig-tp{background:var(--red-soft);color:var(--accent);border:1px solid #f3c9c4}
+  .sig-hold{background:#f0f1f3;color:#555}
+  .strategy table{min-width:820px;font-size:12.5px}
+  .strategy thead th{background:#fff8f0;color:#9a6a2e}
+  .strategy tbody td{padding:10px 12px}
+  .strat-note{font-size:12px;color:#7a5a2e;line-height:1.75;margin-top:12px;background:#fffaf3;border-top:1px solid #f0d8b8;padding:11px 14px;border-radius:8px}
+  .strat-note b{color:#a8550a}
+
+  /* 策略2：小规模+低溢价+中高评级 */
+  .strategy2{background:linear-gradient(135deg,#f2fbf8 0%,#fff 46%);border:1px solid #bfe3d4;border-left:5px solid #12924a;
+    border-radius:14px;margin:0 0 22px;box-shadow:0 3px 14px rgba(18,146,74,.07);overflow:hidden}
+  .strategy2 .panel-h::before{background:#12924a}
+  .strategy2 .panel-b{padding:16px 20px 18px}
+  .strategy2 thead th{background:#f2fbf8;color:#2e6b4f}
+  .strategy2 tbody td{padding:10px 12px}
+  .strategy2 table{min-width:860px;font-size:12.5px}
+  .prem-badge.prem-low{background:#e6f4ea;color:#0b7a3b}
+  .prem-badge.prem-high{background:#fbe9ea;color:var(--accent)}
+  .prem-badge.prem-mid{background:#f0f1f3;color:#555}
+  .s2-note{font-size:12px;color:#3d6b52;line-height:1.75;margin-top:12px;background:#f4fbf7;border-top:1px solid #bfe3d4;padding:11px 14px;border-radius:8px}
+  .s2-note b{color:#0b7a3b}
+
+  /* 策略3：全市场 YTM 为正，YTM 降序 */
+  .strategy3{background:linear-gradient(135deg,#f6f4fd 0%,#fff 46%);border:1px solid #d8d0f0;border-left:5px solid #6b46c1;
+    border-radius:14px;margin:0 0 22px;box-shadow:0 3px 14px rgba(107,70,193,.07);overflow:hidden}
+  .strategy3 .panel-h::before{background:#6b46c1}
+  .strategy3 .panel-b{padding:16px 20px 18px}
+  .strategy3 thead th{background:#f6f4fd;color:#5b3fa0}
+  .strategy3 tbody td{padding:9px 12px}
+  .strategy3 table{min-width:940px;font-size:12.5px}
+  .s3-note{font-size:12px;color:#554681;line-height:1.75;margin-top:12px;background:#faf8ff;border-top:1px solid #d8d0f0;padding:11px 14px;border-radius:8px}
+  .s3-note b{color:#5b3fa0}
+  .s3-hint{font-size:12px;color:#6b46c1;background:#f6f4fd;border:1px dashed #d8d0f0;border-radius:8px;
+    padding:9px 14px;margin-bottom:12px}
+  .s3-hint b{font-weight:800}
+  .s3-toggle{display:inline-block;cursor:pointer;user-select:none;background:#6b46c1;color:#fff;border:none;
+    border-radius:8px;padding:7px 16px;font-size:12.5px;font-weight:700;margin-top:12px}
+  .s3-toggle:hover{background:#5b3fa0}
+  .s3-collapsed{display:none}
+
+  .link-sub{font-size:12px;color:var(--muted);font-weight:500;margin-left:8px}
+
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0 0 22px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;
+    box-shadow:0 2px 10px rgba(20,30,50,.04)}
+  .card .k{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .card .v{font-size:26px;font-weight:800;color:var(--accent)}
+  .card .v small{font-size:13px;color:var(--muted);font-weight:500}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:18px;
+    box-shadow:0 2px 10px rgba(20,30,50,.04);overflow:hidden}
+  .panel-h{padding:15px 20px;border-bottom:1px solid var(--border);font-weight:700;font-size:15px;
+    display:flex;align-items:center;gap:8px}
+  .panel-h::before{content:"";width:4px;height:16px;background:var(--accent);border-radius:2px}
+  .panel-b{padding:18px 20px}
+  .chart{display:flex;flex-direction:column;gap:11px}
+  .bar-item{display:flex;align-items:center;gap:12px}
+  .bar-label{width:120px;flex:none;font-size:13px;font-weight:600}
+  .bar-track{flex:1;background:#f0f1f3;border-radius:6px;height:16px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:6px;background:#e08a8e;transition:width .6s ease}
+  .bar-fill.ytm-hot{background:linear-gradient(90deg,#c6272e,#e04b52)}
+  .bar-fill.ytm-mid{background:linear-gradient(90deg,#d4575d,#e3868b)}
+  .bar-val{width:62px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;color:var(--accent)}
+  .table-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:1080px}
+  thead th{background:#fafbfc;text-align:left;padding:11px 12px;font-size:12px;color:var(--muted);
+    font-weight:600;border-bottom:1px solid var(--border);white-space:nowrap}
+  tbody td{padding:12px;border-bottom:1px solid #f0f1f3;white-space:nowrap}
+  .data-row{cursor:pointer;transition:background .15s}
+  .data-row:hover{background:#fdf6f6}
+  .rank{width:46px}
+  .rank-badge{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;
+    border-radius:7px;font-size:12px;font-weight:700;background:#f0f1f3;color:#555}
+  .rank-1{background:var(--accent);color:#fff} .rank-2{background:#d4575d;color:#fff}
+  .rank-3{background:#e08a8e;color:#fff}
+  .bond-name{font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .bond-code{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
+  .stk{color:#374151}
+  .num{font-variant-numeric:tabular-nums;text-align:right}
+  .unit{font-size:11px;color:var(--muted);margin-left:2px}
+  .up{color:var(--up)!important;font-weight:700} .down{color:var(--down)!important;font-weight:700}
+  .flat{color:var(--muted)}
+  .muted{color:var(--muted)}
+  .ytm-badge{display:inline-block;padding:3px 10px;border-radius:7px;font-weight:800;font-size:13px}
+  .ytm-hot{background:var(--accent);color:#fff}
+  .ytm-mid{background:var(--red-soft);color:var(--accent)}
+  .ytm-low{background:#f6f7f8;color:#444}
+  .rating{background:#f0f1f3;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:600}
+  .tag{font-size:10px;padding:1px 6px;border-radius:4px;font-weight:600}
+  .tag-warn{background:#fff3e0;color:#b26a00;border:1px solid #ffe0b2}
+  .flow-row{display:none}
+  .flow-row.flow-open{display:table-row}
+  .flow-row td{background:#fafbfc;padding:0 12px 12px}
+  .flow-box{border:1px dashed var(--border);border-radius:10px;padding:12px 16px;margin-top:2px}
+  .flow-head{font-weight:700;font-size:12px;color:var(--accent);margin-bottom:8px}
+  .flow-line{display:flex;gap:12px;font-size:12px;margin-bottom:5px;align-items:baseline}
+  .flow-label{width:80px;flex:none;color:var(--muted)}
+  .flow-line code{background:#fff;border:1px solid var(--border);padding:2px 8px;border-radius:5px;color:#333}
+  .flow-note{font-size:11px;color:var(--muted);margin-top:8px;border-top:1px solid var(--border);padding-top:8px}
+  .risk{background:#fffaf3;border:1px solid #ffe0b2}
+  .risk .panel-h::before{background:#e08a00}
+  .risk ul{margin:0;padding-left:20px;font-size:13px;color:#5c4a2e}
+  .risk li{margin-bottom:7px}
+  details{font-size:13px}
+  summary{cursor:pointer;font-weight:700;color:var(--muted);padding:14px 20px;list-style:none}
+  summary::before{content:"▸ ";color:var(--accent)}
+  details[open] summary::before{content:"▾ "}
+  .ledger{padding:0 20px 18px;color:#444}
+  .ledger code{background:#f4f5f7;padding:2px 6px;border-radius:4px;font-size:12px}
+  .ledger p{margin-bottom:6px}
+  .disclaimer{background:#eef1f5;border:1px solid #dde2e9;border-radius:12px;padding:16px 20px;
+    font-size:13px;color:#4b5563;margin-top:6px}
+  .disclaimer b{color:#374151}
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
+  /* 进门验证 · 五子棋挑战 */
+  .gate-mask{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+    padding:20px;background:rgba(31,35,41,.62);backdrop-filter:blur(8px)}
+  .gate-mask.hide{display:none}
+  .gate-card{width:100%;max-width:430px;background:var(--card);border:1px solid var(--border);
+    border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.28);padding:22px 26px 20px;text-align:center;
+    animation:gate-in .25s ease-out}
+  @keyframes gate-in{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+  .gate-cat{font-size:38px;line-height:1;margin-bottom:6px}
+  .gate-eyebrow{font-size:11px;letter-spacing:2px;color:var(--accent);font-weight:700}
+  .gate-q{font-size:21px;font-weight:800;margin:8px 0 4px}
+  .gate-hint{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+  .gate-status{min-height:22px;font-size:13px;font-weight:700;color:var(--accent);margin:6px 0 8px}
+  .gate-board-wrap{display:flex;justify-content:center}
+  #gateBoard{background:#f2d9a7;border-radius:8px;box-shadow:inset 0 0 0 1px #d8b878;
+    cursor:pointer;max-width:100%;height:auto;touch-action:manipulation}
+  .gate-actions{display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+  /* 斗地主 · 地狱难度 */
+  .ddz-seat{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);
+    background:#faf6ef;border:1px solid var(--border);border-radius:8px;padding:5px 9px;margin-bottom:6px;text-align:left}
+  .ddz-seat b{color:var(--ink)}
+  .ddz-back{font-size:15px;color:var(--accent);letter-spacing:-3px;margin-right:2px}
+  .ddz-last{font-size:12px;color:var(--ink);background:#fff;border:1px dashed var(--border);
+    border-radius:8px;padding:6px 8px;margin:6px 0;min-height:18px;word-break:break-all}
+  #ddzHand{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:8px 0 2px;min-height:48px}
+  .ddz-card{font-size:12px;font-weight:800;line-height:1.15;padding:6px 7px;min-width:34px;color:#1f2329;
+    background:#fff;border:1px solid #cfd3d9;border-radius:6px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .ddz-card.red{color:#b3261e}
+  .ddz-card.sel{transform:translateY(-9px);border-color:var(--accent);box-shadow:0 0 0 2px rgba(179,39,45,.18)}
+  .ddz-bottom{font-size:12px;color:var(--muted);margin-bottom:4px}
+  .ddz-level-row{font-size:11.5px;color:var(--muted);margin:0 0 6px}
+  .gate-btn.level{padding:3px 10px;font-size:11.5px;border-radius:7px}
+  .gate-btn.level.super{background:#8a1f27;color:#fff;border:1px solid #8a1f27}
+  .gate-btn.level.hell{background:#fff;color:var(--muted);border:1px solid var(--border)}
+  .gate-btn{padding:9px 18px;font-size:13.5px;font-weight:700;color:#fff;background:var(--accent);
+    border:none;border-radius:9px;cursor:pointer}
+  .gate-btn.ghost{background:#fff;color:var(--muted);border:1px solid var(--border)}
+  .gate-btn:hover{filter:brightness(.95)}
+  .hide{display:none}
+  .gate-quiz-q{font-size:19px;font-weight:800;margin:14px 0 6px;color:var(--ink)}
+  .gate-quiz-hint{font-size:12.5px;color:var(--muted);margin-bottom:14px}
+  .gate-form{display:flex;gap:8px}
+  .gate-input{flex:1;min-width:0;padding:10px 12px;font-size:14px;border:1px solid var(--border);
+    border-radius:9px;outline:none;background:#fff;color:var(--ink)}
+  .gate-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(179,39,45,.12)}
+  .gate-msg{min-height:18px;margin-top:10px;font-size:12.5px;color:var(--red)}
+  body.gate-locked{overflow:hidden}
+
+</style>
+</head>
+<body>
+<div id="gate" class="gate-mask" role="dialog" aria-modal="true" aria-labelledby="gateQ">
+  <div class="gate-card" id="gateCard">
+    <div class="gate-cat">🐱⚔️</div>
+    <div class="gate-eyebrow">MEOW BOARD · 喵喵看板</div>
+    <h2 id="gateQ" class="gate-q">五子棋挑战</h2>
+    <p class="gate-hint">你执黑先手，战胜喵喵 AI 才能进入看板，喵~</p>
+    <div id="gatePlay">
+      <div id="gateStatus" class="gate-status" aria-live="polite">轮到你落子</div>
+      <div class="gate-board-wrap"><canvas id="gateBoard" width="372" height="372" aria-label="五子棋棋盘"></canvas></div>
+      <div class="gate-actions">
+        <button id="gateRestart" class="gate-btn ghost" type="button">重新开局</button>
+        <button id="gateGiveUp" class="gate-btn ghost" type="button">弃权答题</button>
+        <button id="gateUpgrade" class="gate-btn" type="button">升级难度 · 斗地主</button>
+      </div>
+    </div>
+    <div id="gateDdz" class="hide">
+      <div id="ddzStatus" class="gate-status" aria-live="polite">超级难 · 你是地主20张</div>
+      <div class="ddz-level-row">当前档位：<button id="ddzLevel" class="gate-btn level" type="button">超级难（残局AI）</button></div>
+      <div class="ddz-seat"><span>🐱 喵喵左（农民）</span><span id="ddzLeftCount"></span></div>
+      <div class="ddz-last" id="ddzLast">—</div>
+      <div class="ddz-seat"><span>🐱 喵喵右（农民）</span><span id="ddzRightCount"></span></div>
+      <div class="ddz-bottom">底牌：<span id="ddzBottom"></span></div>
+      <div id="ddzHand"></div>
+      <div class="gate-actions">
+        <button id="ddzPlay" class="gate-btn" type="button">出牌</button>
+        <button id="ddzPass" class="gate-btn ghost" type="button">不出</button>
+        <button id="ddzHint" class="gate-btn ghost" type="button">提示</button>
+        <button id="ddzRestart" class="gate-btn ghost" type="button">重新开局</button>
+        <button id="ddzBack" class="gate-btn ghost" type="button">返回五子棋</button>
+      </div>
+    </div>
+    <div id="gateQuiz" class="hide">
+      <div class="gate-quiz-q">你是谁的子民？</div>
+      <p class="gate-quiz-hint">不想下棋？答对这道题也能进入看板，喵~</p>
+      <form id="gateQuizForm" class="gate-form" autocomplete="off">
+        <input id="gateQuizInput" class="gate-input" type="text" placeholder="请输入答案" aria-label="答案" />
+        <button class="gate-btn" type="submit">进入</button>
+      </form>
+      <div id="gateQuizMsg" class="gate-msg" aria-live="polite"></div>
+      <div class="gate-actions">
+        <button id="gateBack" class="gate-btn ghost" type="button">返回棋盘</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Convertible Bond · Strategy Meow Board 🐱</div>
+    <h1>转债策略--喵喵看板 <span style="font-size:22px">🐱</span>，喵喵~</h1>
+    <div class="subtitle">策略 1 高 YTM（现价 ≤ 100 元 且 YTM &gt; 5%）+ 策略 2 小规模低溢价中高评级（现价 ≤ 130 元）+ 策略 3 全市场 YTM 为正（按 YTM 降序） · 数据来源：集思录（jisilu.cn）</div>
+    <div class="caliber">
+      <span>口径日 <b>2026-12-08 收盘</b>（集思录当日快照 03:23）</span>
+      <span>可判定样本 <b>10 只</b>（全市场 299 只现价 &gt;100 元、1 只 YTM ≤5% 或缺席已剔除）</span>
+      <span>价格口径 <b>现价 / 每百元面值</b> · 筛选 <b>现价 ≤100 元</b> 且 <b>YTM &gt;5%</b></span>
+      <span>YTM <b>集思录计算值 ytm_rt</b></span>
+    </div>
+  </header>
+
+  <div class="panel">
+    <div class="panel-h">TOP 10 明细（点击任意行查看现金流）</div>
+    <div class="table-scroll">
+    <table>
+      <thead><tr>
+        <th>#</th><th>转债</th><th>正股</th><th class="num">收盘价</th><th class="num">涨跌幅</th>
+        <th class="num">YTM</th><th class="num">剩余</th><th class="num">到期日</th>
+        <th class="num">债底价</th><th>评级</th><th class="num">转股溢价</th><th class="num">纯债溢价</th>
+      </tr></thead>
+      <tbody>
+      <tr class="data-row card-row" data-idx="1" onclick="toggleFlow(1)">
+        <td class="rank card-head"><span class="rank-badge rank-1">1</span></td>
+        <td class="bond card-head">
+          <div class="bond-name">闻泰转债 <span class="tag tag-warn">折价</span><span class="tag tag-warn">低评级</span><span class="tag tag-warn">正股ST</span></div>
+          <div class="bond-code">110081.SH</div>
+        </td>
+        <td class="stk" data-label="正股">*ST闻泰</td>
+        <td class="num" data-label="收盘价">¥78.969</td>
+        <td class="num up" data-label="涨跌幅">+0.76%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-hot">58.09%</span></td>
+        <td class="num" data-label="剩余">232<span class="unit">天</span></td>
+        <td class="num" data-label="到期日">2027-07-28</td>
+        <td class="num" data-label="债底价">¥94.16</td>
+        <td class="num" data-label="评级"><span class="rating">BBB-</span></td>
+        <td class="num muted" data-label="转股溢价">38.81%</td>
+        <td class="num muted" data-label="纯债溢价">-16.13%</td>
+      </tr>
+      <tr class="flow-row" id="flow-1">
+        <td colspan="12">
+          <div class="flow-box">
+            <div class="flow-head">集思录口径字段（每百元面值）</div>
+            <div class="flow-line"><span class="flow-label">现价 / 债底</span><code>¥78.969 / ¥94.160</code></div>
+            <div class="flow-line"><span class="flow-label">到期收益率</span><code>YTM 58.09%（集思录 ytm_rt）</code></div>
+            <div class="flow-line"><span class="flow-label">折价安全垫</span><code>19.24%（债底相对现价）</code></div>
+            <div class="flow-note">YTM、转股溢价率、纯债价值均为集思录计算字段，非本页自行折现。剩余 232 天（0.636 年），到期日 2027-07-28，剩余规模 ¥71.50 亿。集思录为第三方数据源，字段口径由集思录定义。</div>
+          </div>
+        </td>
+      </tr>
+      <tr class="data-row card-row" data-idx="2" onclick="toggleFlow(2)">
+        <td class="rank card-head"><span class="rank-badge rank-2">2</span></td>
+        <td class="bond card-head">
+          <div class="bond-name">美锦转债 <span class="tag tag-warn">折价</span></div>
+          <div class="bond-code">127061.SZ</div>
+        </td>
+        <td class="stk" data-label="正股">美锦能源</td>
+        <td class="num" data-label="收盘价">¥84.308</td>
+        <td class="num up" data-label="涨跌幅">+1.21%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-hot">30.53%</span></td>
+        <td class="num" data-label="剩余">499<span class="unit">天</span></td>
+        <td class="num" data-label="到期日">2028-04-20</td>
+        <td class="num" data-label="债底价">¥110.19</td>
+        <td class="num" data-label="评级"><span class="rating">A</span></td>
+        <td class="num muted" data-label="转股溢价">4.86%</td>
+        <td class="num muted" data-label="纯债溢价">-23.49%</td>
+      </tr>
+      <tr class="flow-row" id="flow-2">
+        <td colspan="12">
+          <div class="flow-box">
+            <div class="flow-head">集思录口径字段（每百元面值）</div>
+            <div class="flow-line"><span class="flow-label">现价 / 债底</span><code>¥84.308 / ¥110.190</code></div>
+            <div class="flow-line"><span class="flow-label">到期收益率</span><code>YTM 30.53%（集思录 ytm_rt）</code></div>
+            <div class="flow-line"><span class="flow-label">折价安全垫</span><code>30.70%（债底相对现价）</code></div>
+            <div class="flow-note">YTM、转股溢价率、纯债价值均为集思录计算字段，非本页自行折现。剩余 499 天（1.367 年），到期日 2028-04-20，剩余规模 ¥27.74 亿。集思录为第三方数据源，字段口径由集思录定义。</div>
+          </div>
+        </td>
+      </tr>
+      <tr class="data-row card-row" data-idx="3" onclick="toggleFlow(3)">
+        <td class="rank card-head"><span class="rank-badge rank-3">3</span></td>
+        <td class="bond card-head">
+          <div class="bond-name">宏图转债 <span class="tag tag-warn">折价</span><span class="tag tag-warn">低评级</span><span class="tag tag-warn">正股ST</span></div>
+          <div class="bond-code">118027.SH</div>
+        </td>
+        <td class="stk" data-label="正股">*ST航图</td>
+        <td class="num" data-label="收盘价">¥74.796</td>
+        <td class="num up" data-label="涨跌幅">+2.02%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-hot">26.08%</span></td>
+        <td class="num" data-label="剩余">721<span class="unit">天</span></td>
+        <td class="num" data-label="到期日">2028-11-28</td>
+        <td class="num" data-label="债底价">¥45.04</td>
+        <td class="num" data-label="评级"><span class="rating">CC</span></td>
+        <td class="num muted" data-label="转股溢价">41.53%</td>
+        <td class="num muted" data-label="纯债溢价">66.07%</td>
+      </tr>
+      <tr class="flow-row" id="flow-3">
+        <td colspan="12">
+          <div class="flow-box">
+            <div class="flow-head">集思录口径字段（每百元面值）</div>
+            <div class="flow-line"><span class="flow-label">现价 / 债底</span><code>¥74.796 / ¥45.040</code></div>
+            <div class="flow-line"><span class="flow-label">到期收益率</span><code>YTM 26.08%（集思录 ytm_rt）</code></div>
+            <div class="flow-line"><span class="flow-label">折价安全垫</span><code>-39.78%（债底相对现价）</code></div>
+            <div class="flow-note">YTM、转股溢价率、纯债价值均为集思录计算字段，非本页自行折现。剩余 721 天（1.975 年），到期日 2028-11-28，剩余规模 ¥5.52 亿。集思录为第三方数据源，字段口径由集思录定义。</div>
+          </div>
+        </td>
+      </tr>
+      <tr class="data-row card-row" data-idx="4" onclick="toggleFlow(4)">
+        <td class="rank card-head"><span class="rank-badge rank-n">4</span></td>
+        <td class="bond card-head">
+          <div class="bond-name">三房转债 <span class="tag tag-warn">折价</span><span class="tag tag-warn">正股ST</span></div>
+          <div class="bond-code">110092.SH</div>
+        </td>
+        <td class="stk" data-label="正股">*ST三房</td>
+        <td class="num" data-label="收盘价">¥76.790</td>
+        <td class="num up" data-label="涨跌幅">+2.72%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-hot">21.12%</span></td>
+        <td class="num" data-label="剩余">760<span class="unit">天</span></td>
+        <td class="num" data-label="到期日">2029-01-06</td>
+        <td class="num" data-label="债底价">¥94.36</td>
+        <td class="num" data-label="评级"><span class="rating">A-</span></td>
+        <td class="num muted" data-label="转股溢价">41.05%</td>
+        <td class="num muted" data-label="纯债溢价">-18.62%</td>
+      </tr>
+      <tr class="flow-row" id="flow-4">
+        <td colspan="12">
+          <div class="flow-box">
+            <div class="flow-head">集思录口径字段（每百元面值）</div>
+            <div class="flow-line"><span class="flow-label">现价 / 债底</span><code>¥76.790 / ¥94.360</code></div>
+            <div class="flow-line"><span class="flow-label">到期收益率</span><code>YTM 21.12%（集思录 ytm_rt）</code></div>
+            <div class="flow-line"><span class="flow-label">折价安全垫</span><code>22.88%（债底相对现价）</code></div>
+            <div class="flow-note">YTM、转股溢价率、纯债价值均为集思录计算字段，非本页自行折现。剩余 760 天（2.082 年），到期日 2029-01-06，剩余规模 ¥21.18 亿。集思录为第三方数据源，字段口径由集思录定义。</div>
+          </div>
+        </td>
+      </tr>
+      <tr class="data-row card-row" data-idx="5" onclick="toggleFlow(5)">
+        <td class="rank card-head"><span class="rank-badge rank-n">5</span></td>
+        <td class="bond card-head">
+          <div class="bond-name">芳源转债 <span class="tag tag-warn">折价</span><span class="tag tag-warn">低评级</span></div>
+          <div class="bond-code">118020.SH</div>
+        </td>
+        <td class="stk" data-label="正股">芳源股份</td>
+        <td class="num" data-label="收盘价">¥90.457</td>
+        <td class="num up" data-label="涨跌幅">+1.94%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-mid">19.28%</span></td>
+        <td class="num" data-label="剩余">655<span class="unit">天</span></td>
+        <td class="num" data-label="到期日">2028-09-23</td>
+        <td class="num" data-label="债底价">¥95.61</td>
+        <td class="num" data-label="评级"><span class="rating">BBB</span></td>
+        <td class="num muted" data-label="转股溢价">31.92%</td>
+        <td class="num muted" data-label="纯债溢价">-5.39%</td>
+      </tr>
+      <tr class="flow-row" id="flow-5">
+        <td colspan="12">
+          <div class="flow-box">
+            <div class="flow-head">集思录口径字段（每百元面值）</div>
+            <div class="flow-line"><span class="flow-label">现价 / 债底</span><code>¥90.457 / ¥95.610</code></div>
+            <div class="flow-line"><span class="flow-label">到期收益率</span><code>YTM 19.28%（集思录 ytm_rt）</code></div>
+            <div class="flow-line"><span class="flow-label">折价安全垫</span><code>5.70%（债底相对现价）</code></div>
+            <div class="flow-note">YTM、转股溢价率、纯债价值均为集思录计算字段，非本页自行折现。剩余 655 天（1.795 年），到期日 2028-09-23，剩余规模 ¥6.42 亿。集思录为第三方数据源，字段口径由集思录定义。</div>
+          </div>
+        </td>
+      </tr>
+      <tr class="data-row card-row" data-idx="6" onclick="toggleFlow(6)">
+        <td class="rank card-head"><span class="rank-badge rank-n">6</span></td>
+        <td class="bond card-head">
+          <div class="bond-name">通22转债 <span class="tag tag-warn">折价</span></div>
+          <div class="bond-code">110085.SH</div>
+        </td>
+        <td class="stk" data-label="正股">通威股份</td>
+        <td class="num" data-label="收盘价">¥98.027</td>
+        <td class="num up" data-label="涨跌幅">+0.69%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-mid">10.80%</span></td>
+        <td class="num" data-label="剩余">443<span class="unit">天</span></td>
+        <td class="num" data-label="到期日">2028-02-24</td>
+        <td class="num" data-label="债底价">¥108.86</td>
+        <td class="num" data-label="评级"><span class="rating">AAA</span></td>
+        <td class="num muted" data-label="转股溢价">199.87%</td>
+        <td class="num muted" data-label="纯债溢价">-9.95%</td>
+      </tr>
+      <tr class="flow-row" id="flow-6">
+        <td colspan="12">
+          <div class="flow-box">
+            <div class="flow-head">集思录口径字段（每百元面值）</div>
+            <div class="flow-line"><span class="flow-label">现价 / 债底</span><code>¥98.027 / ¥108.860</code></div>
+            <div class="flow-line"><span class="flow-label">到期收益率</span><code>YTM 10.80%（集思录 ytm_rt）</code></div>
+            <div class="flow-line"><span class="flow-label">折价安全垫</span><code>11.05%（债底相对现价）</code></div>
+            <div class="flow-note">YTM、转股溢价率、纯债价值均为集思录计算字段，非本页自行折现。剩余 443 天（1.214 年），到期日 2028-02-24，剩余规模 ¥119.83 亿。集思录为第三方数据源，字段口径由集思录定义。</div>
+          </div>
+        </td>
+      </tr>
+      <tr class="data-row card-row" data-idx="7" onclick="toggleFlow(7)">
+        <td class="rank card-head"><span class="rank-badge rank-n">7</span></td>
+        <td class="bond card-head">
+          <div class="bond-name">百畅转债 <span class="tag tag-warn">折价</span><span class="tag tag-warn">低评级</span></div>
+          <div class="bond-code">123175.SZ</div>
+        </td>
+        <td class="stk" data-label="正股">百川畅银</td>
+        <td class="num" data-label="收盘价">¥94.154</td>
+        <td class="num up" data-label="涨跌幅">+0.97%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-mid">10.32%</span></td>
+        <td class="num" data-label="剩余">807<span class="unit">天</span></td>
+        <td class="num" data-label="到期日">2029-02-22</td>
+        <td class="num" data-label="债底价">¥90.08</td>
+        <td class="num" data-label="评级"><span class="rating">BBB+</span></td>
+        <td class="num muted" data-label="转股溢价">67.68%</td>
+        <td class="num muted" data-label="纯债溢价">4.52%</td>
+      </tr>
+      <tr class="flow-row" id="flow-7">
+        <td colspan="12">
+          <div class="flow-box">
+            <div class="flow-head">集思录口径字段（每百元面值）</div>
+            <div class="flow-line"><span class="flow-label">现价 / 债底</span><code>¥94.154 / ¥90.080</code></div>
+            <div class="flow-line"><span class="flow-label">到期收益率</span><code>YTM 10.32%（集思录 ytm_rt）</code></div>
+            <div class="flow-line"><span class="flow-label">折价安全垫</span><code>-4.33%（债底相对现价）</code></div>
+            <div class="flow-note">YTM、转股溢价率、纯债价值均为集思录计算字段，非本页自行折现。剩余 807 天（2.211 年），到期日 2029-02-22，剩余规模 ¥4.20 亿。集思录为第三方数据源，字段口径由集思录定义。</div>
+          </div>
+        </td>
+      </tr>
+      <tr class="data-row card-row" data-idx="8" onclick="toggleFlow(8)">
+        <td class="rank card-head"><span class="rank-badge rank-n">8</span></td>
+        <td class="bond card-head">
+          <div class="bond-name">天23转债 <span class="tag tag-warn">折价</span></div>
+          <div class="bond-code">118031.SH</div>
+        </td>
+        <td class="stk" data-label="正股">天合光能</td>
+        <td class="num" data-label="收盘价">¥97.129</td>
+        <td class="num up" data-label="涨跌幅">+0.64%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">9.64%</span></td>
+        <td class="num" data-label="剩余">798<span class="unit">天</span></td>
+        <td class="num" data-label="到期日">2029-02-13</td>
+        <td class="num" data-label="债底价">¥113.68</td>
+        <td class="num" data-label="评级"><span class="rating">AA</span></td>
+        <td class="num muted" data-label="转股溢价">88.38%</td>
+        <td class="num muted" data-label="纯债溢价">-14.56%</td>
+      </tr>
+      <tr class="flow-row" id="flow-8">
+        <td colspan="12">
+          <div class="flow-box">
+            <div class="flow-head">集思录口径字段（每百元面值）</div>
+            <div class="flow-line"><span class="flow-label">现价 / 债底</span><code>¥97.129 / ¥113.680</code></div>
+            <div class="flow-line"><span class="flow-label">到期收益率</span><code>YTM 9.64%（集思录 ytm_rt）</code></div>
+            <div class="flow-line"><span class="flow-label">折价安全垫</span><code>17.04%（债底相对现价）</code></div>
+            <div class="flow-note">YTM、转股溢价率、纯债价值均为集思录计算字段，非本页自行折现。剩余 798 天（2.186 年），到期日 2029-02-13，剩余规模 ¥58.51 亿。集思录为第三方数据源，字段口径由集思录定义。</div>
+          </div>
+        </td>
+      </tr>
+      <tr class="data-row card-row" data-idx="9" onclick="toggleFlow(9)">
+        <td class="rank card-head"><span class="rank-badge rank-n">9</span></td>
+        <td class="bond card-head">
+          <div class="bond-name">晶澳转债 <span class="tag tag-warn">折价</span></div>
+          <div class="bond-code">127089.SZ</div>
+        </td>
+        <td class="stk" data-label="正股">晶澳科技</td>
+        <td class="num" data-label="收盘价">¥91.941</td>
+        <td class="num down" data-label="涨跌幅">-0.01%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">7.74%</span></td>
+        <td class="num" data-label="剩余">953<span class="unit">天</span></td>
+        <td class="num" data-label="到期日">2029-07-18</td>
+        <td class="num" data-label="债底价">¥106.4</td>
+        <td class="num" data-label="评级"><span class="rating">AA+</span></td>
+        <td class="num muted" data-label="转股溢价">60.76%</td>
+        <td class="num muted" data-label="纯债溢价">-13.59%</td>
+      </tr>
+      <tr class="flow-row" id="flow-9">
+        <td colspan="12">
+          <div class="flow-box">
+            <div class="flow-head">集思录口径字段（每百元面值）</div>
+            <div class="flow-line"><span class="flow-label">现价 / 债底</span><code>¥91.941 / ¥106.400</code></div>
+            <div class="flow-line"><span class="flow-label">到期收益率</span><code>YTM 7.74%（集思录 ytm_rt）</code></div>
+            <div class="flow-line"><span class="flow-label">折价安全垫</span><code>15.73%（债底相对现价）</code></div>
+            <div class="flow-note">YTM、转股溢价率、纯债价值均为集思录计算字段，非本页自行折现。剩余 953 天（2.611 年），到期日 2029-07-18，剩余规模 ¥89.58 亿。集思录为第三方数据源，字段口径由集思录定义。</div>
+          </div>
+        </td>
+      </tr>
+      <tr class="data-row card-row" data-idx="10" onclick="toggleFlow(10)">
+        <td class="rank card-head"><span class="rank-badge rank-n">10</span></td>
+        <td class="bond card-head">
+          <div class="bond-name">双良转债 <span class="tag tag-warn">折价</span></div>
+          <div class="bond-code">110095.SH</div>
+        </td>
+        <td class="stk" data-label="正股">双良节能</td>
+        <td class="num" data-label="收盘价">¥99.003</td>
+        <td class="num up" data-label="涨跌幅">+0.42%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">5.28%</span></td>
+        <td class="num" data-label="剩余">974<span class="unit">天</span></td>
+        <td class="num" data-label="到期日">2029-08-08</td>
+        <td class="num" data-label="债底价">¥106.31</td>
+        <td class="num" data-label="评级"><span class="rating">AA-</span></td>
+        <td class="num muted" data-label="转股溢价">26.34%</td>
+        <td class="num muted" data-label="纯债溢价">-6.87%</td>
+      </tr>
+      <tr class="flow-row" id="flow-10">
+        <td colspan="12">
+          <div class="flow-box">
+            <div class="flow-head">集思录口径字段（每百元面值）</div>
+            <div class="flow-line"><span class="flow-label">现价 / 债底</span><code>¥99.003 / ¥106.310</code></div>
+            <div class="flow-line"><span class="flow-label">到期收益率</span><code>YTM 5.28%（集思录 ytm_rt）</code></div>
+            <div class="flow-line"><span class="flow-label">折价安全垫</span><code>7.38%（债底相对现价）</code></div>
+            <div class="flow-note">YTM、转股溢价率、纯债价值均为集思录计算字段，非本页自行折现。剩余 974 天（2.669 年），到期日 2029-08-08，剩余规模 ¥14.00 亿。集思录为第三方数据源，字段口径由集思录定义。</div>
+          </div>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="panel strategy">
+    <div class="panel-h">高抛低吸策略标注 <span class="link-sub">按用户设定价格阈值机械标注 · 快照价 ¥105 / ¥125</span></div>
+    <div class="panel-b">
+      <div class="strat-rule">
+        <span>规则：<b>现价 &lt; ¥105</b> → 进货区（开始建仓）</span>
+        <span><b>¥105 ≤ 现价 ≤ ¥125</b> → 持有区</span>
+        <span><b>现价 &gt; ¥125</b> → 止盈区（卖出兑现）</span>
+      </div>
+      <div class="strat-stat">
+        <span>进货区 <b class="up">10</b> 只</span>
+        <span>持有区 <b>0</b> 只</span>
+        <span>止盈区 <b class="down">0</b> 只</span>
+      </div>
+      <div class="table-scroll"><table>
+        <thead><tr>
+          <th>#</th><th>转债</th><th class="num">现价</th><th>策略信号</th>
+          <th class="num">距止盈(¥125)还需涨</th><th class="num">现价高于进货线(¥105)</th>
+          <th class="num">YTM</th><th class="num">剩余</th>
+        </tr></thead>
+        <tbody>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-1">1</span></td>
+        <td class="bond card-head"><div class="bond-name">闻泰转债</div><div class="bond-code">110081.SH</div></td>
+        <td class="num" data-label="现价">¥78.969</td>
+        <td class="num" data-label="信号"><span class="sig-badge sig-buy">进货区</span></td>
+        <td class="num" data-label="距止盈涨">58.29<span class="unit">%</span></td>
+        <td class="num up" data-label="高于进货线">-32.96<span class="unit">%</span></td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-hot">58.09%</span></td>
+        <td class="num" data-label="剩余">232<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-2">2</span></td>
+        <td class="bond card-head"><div class="bond-name">美锦转债</div><div class="bond-code">127061.SZ</div></td>
+        <td class="num" data-label="现价">¥84.308</td>
+        <td class="num" data-label="信号"><span class="sig-badge sig-buy">进货区</span></td>
+        <td class="num" data-label="距止盈涨">48.27<span class="unit">%</span></td>
+        <td class="num up" data-label="高于进货线">-24.54<span class="unit">%</span></td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-hot">30.53%</span></td>
+        <td class="num" data-label="剩余">499<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-3">3</span></td>
+        <td class="bond card-head"><div class="bond-name">宏图转债</div><div class="bond-code">118027.SH</div></td>
+        <td class="num" data-label="现价">¥74.796</td>
+        <td class="num" data-label="信号"><span class="sig-badge sig-buy">进货区</span></td>
+        <td class="num" data-label="距止盈涨">67.12<span class="unit">%</span></td>
+        <td class="num up" data-label="高于进货线">-40.38<span class="unit">%</span></td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-hot">26.08%</span></td>
+        <td class="num" data-label="剩余">721<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">4</span></td>
+        <td class="bond card-head"><div class="bond-name">三房转债</div><div class="bond-code">110092.SH</div></td>
+        <td class="num" data-label="现价">¥76.790</td>
+        <td class="num" data-label="信号"><span class="sig-badge sig-buy">进货区</span></td>
+        <td class="num" data-label="距止盈涨">62.78<span class="unit">%</span></td>
+        <td class="num up" data-label="高于进货线">-36.74<span class="unit">%</span></td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-hot">21.12%</span></td>
+        <td class="num" data-label="剩余">760<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">5</span></td>
+        <td class="bond card-head"><div class="bond-name">芳源转债</div><div class="bond-code">118020.SH</div></td>
+        <td class="num" data-label="现价">¥90.457</td>
+        <td class="num" data-label="信号"><span class="sig-badge sig-buy">进货区</span></td>
+        <td class="num" data-label="距止盈涨">38.19<span class="unit">%</span></td>
+        <td class="num up" data-label="高于进货线">-16.08<span class="unit">%</span></td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-mid">19.28%</span></td>
+        <td class="num" data-label="剩余">655<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">6</span></td>
+        <td class="bond card-head"><div class="bond-name">通22转债</div><div class="bond-code">110085.SH</div></td>
+        <td class="num" data-label="现价">¥98.027</td>
+        <td class="num" data-label="信号"><span class="sig-badge sig-buy">进货区</span></td>
+        <td class="num" data-label="距止盈涨">27.52<span class="unit">%</span></td>
+        <td class="num up" data-label="高于进货线">-7.11<span class="unit">%</span></td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-mid">10.80%</span></td>
+        <td class="num" data-label="剩余">443<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">7</span></td>
+        <td class="bond card-head"><div class="bond-name">百畅转债</div><div class="bond-code">123175.SZ</div></td>
+        <td class="num" data-label="现价">¥94.154</td>
+        <td class="num" data-label="信号"><span class="sig-badge sig-buy">进货区</span></td>
+        <td class="num" data-label="距止盈涨">32.76<span class="unit">%</span></td>
+        <td class="num up" data-label="高于进货线">-11.52<span class="unit">%</span></td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-mid">10.32%</span></td>
+        <td class="num" data-label="剩余">807<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">8</span></td>
+        <td class="bond card-head"><div class="bond-name">天23转债</div><div class="bond-code">118031.SH</div></td>
+        <td class="num" data-label="现价">¥97.129</td>
+        <td class="num" data-label="信号"><span class="sig-badge sig-buy">进货区</span></td>
+        <td class="num" data-label="距止盈涨">28.69<span class="unit">%</span></td>
+        <td class="num up" data-label="高于进货线">-8.10<span class="unit">%</span></td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">9.64%</span></td>
+        <td class="num" data-label="剩余">798<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">9</span></td>
+        <td class="bond card-head"><div class="bond-name">晶澳转债</div><div class="bond-code">127089.SZ</div></td>
+        <td class="num" data-label="现价">¥91.941</td>
+        <td class="num" data-label="信号"><span class="sig-badge sig-buy">进货区</span></td>
+        <td class="num" data-label="距止盈涨">35.96<span class="unit">%</span></td>
+        <td class="num up" data-label="高于进货线">-14.20<span class="unit">%</span></td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">7.74%</span></td>
+        <td class="num" data-label="剩余">953<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">10</span></td>
+        <td class="bond card-head"><div class="bond-name">双良转债</div><div class="bond-code">110095.SH</div></td>
+        <td class="num" data-label="现价">¥99.003</td>
+        <td class="num" data-label="信号"><span class="sig-badge sig-buy">进货区</span></td>
+        <td class="num" data-label="距止盈涨">26.26<span class="unit">%</span></td>
+        <td class="num up" data-label="高于进货线">-6.06<span class="unit">%</span></td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">5.28%</span></td>
+        <td class="num" data-label="剩余">974<span class="unit">天</span></td>
+      </tr>
+        </tbody>
+      </table></div>
+      <div class="strat-note">
+        <b>⚠️ 这是按您设定规则的机械标注，不是可执行的交易建议。</b>当前入选样本已按您要求限定为<b>现价 ≤100 元、YTM&gt;5%</b>，故 10 只全部落在「进货区」，止盈线 ¥125 对当前样本暂不触发——这是筛选口径与阈值联动的结果，并非选债信号。<br>
+        <b>边界：</b>未做回测，不含资金管理、分批建仓、成交时点与冲击成本；价格取口径日快照，非实时；低评级/正股 ST 标的的高 YTM 多为风险定价，达到止盈价前存在违约、强赎、下修等不确定性；本模块未计入强赎/回售/下修条款与利息税。
+      </div>
+    </div>
+  </div>
+
+  <div class="panel strategy2">
+    <div class="panel-h">策略 2 · 小规模低溢价中高评级 <span class="link-sub">独立成池 · 集思录全市场 310 只中命中 8 只 · 按剩余规模升序 TOP8</span></div>
+    <div class="panel-b">
+      <div class="strat-rule">
+        <span>条件一：<b>剩余规模 ≤ 5 亿</b></span>
+        <span>条件二：<b>转股溢价率 ≤ 60%</b></span>
+        <span>条件三：<b>信用评级 ≥ A-</b></span>
+        <span>条件四：<b>现价 ≤ 130 元</b></span>
+      </div>
+      <div class="strat-stat">
+        <span>命中 <b>8</b> 只</span>
+        <span>最小规模 <b>2.04</b> 亿</span>
+        <span>最低溢价 <b>17.99%</b></span>
+      </div>
+      <div class="table-scroll"><table>
+        <thead><tr>
+          <th>#</th><th>转债</th><th>正股</th><th class="num">剩余规模</th>
+          <th class="num">转股溢价率</th><th class="num">评级</th>
+          <th class="num">现价</th><th class="num">YTM</th><th class="num">剩余</th>
+        </tr></thead>
+        <tbody>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-1">1</span></td>
+        <td class="bond card-head"><div class="bond-name">聚合转债</div><div class="bond-code">111003.SH</div></td>
+        <td class="stk" data-label="正股">聚合顺</td>
+        <td class="num" data-label="剩余规模"><b>2.04</b><span class="unit">亿</span></td>
+        <td class="num" data-label="转股溢价"><span class="prem-badge prem-high">57.13%</span></td>
+        <td class="num" data-label="评级"><span class="rating">AA-</span></td>
+        <td class="num" data-label="现价">¥127.478</td>
+        <td class="num" data-label="YTM">-6.45%</td>
+        <td class="num" data-label="剩余">455<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-2">2</span></td>
+        <td class="bond card-head"><div class="bond-name">章鼓转债</div><div class="bond-code">127093.SZ</div></td>
+        <td class="stk" data-label="正股">ST章鼓</td>
+        <td class="num" data-label="剩余规模"><b>2.42</b><span class="unit">亿</span></td>
+        <td class="num" data-label="转股溢价"><span class="prem-badge prem-high">59.51%</span></td>
+        <td class="num" data-label="评级"><span class="rating">A</span></td>
+        <td class="num" data-label="现价">¥123.380</td>
+        <td class="num" data-label="YTM">-1.81%</td>
+        <td class="num" data-label="剩余">1044<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-3">3</span></td>
+        <td class="bond card-head"><div class="bond-name">博俊转债</div><div class="bond-code">123222.SZ</div></td>
+        <td class="stk" data-label="正股">博俊科技</td>
+        <td class="num" data-label="剩余规模"><b>2.44</b><span class="unit">亿</span></td>
+        <td class="num" data-label="转股溢价"><span class="prem-badge prem-high">55.00%</span></td>
+        <td class="num" data-label="评级"><span class="rating">A+</span></td>
+        <td class="num" data-label="现价">¥129.766</td>
+        <td class="num" data-label="YTM">-3.35%</td>
+        <td class="num" data-label="剩余">1005<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">4</span></td>
+        <td class="bond card-head"><div class="bond-name">山河转债</div><div class="bond-code">123199.SZ</div></td>
+        <td class="stk" data-label="正股">山河药辅</td>
+        <td class="num" data-label="剩余规模"><b>3.20</b><span class="unit">亿</span></td>
+        <td class="num" data-label="转股溢价"><span class="prem-badge prem-mid">42.74%</span></td>
+        <td class="num" data-label="评级"><span class="rating">A+</span></td>
+        <td class="num" data-label="现价">¥125.608</td>
+        <td class="num" data-label="YTM">-4.72%</td>
+        <td class="num" data-label="剩余">917<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">5</span></td>
+        <td class="bond card-head"><div class="bond-name">晓鸣转债</div><div class="bond-code">123189.SZ</div></td>
+        <td class="stk" data-label="正股">晓鸣股份</td>
+        <td class="num" data-label="剩余规模"><b>3.29</b><span class="unit">亿</span></td>
+        <td class="num" data-label="转股溢价"><span class="prem-badge prem-mid">34.65%</span></td>
+        <td class="num" data-label="评级"><span class="rating">A</span></td>
+        <td class="num" data-label="现价">¥126.143</td>
+        <td class="num" data-label="YTM">-3.14%</td>
+        <td class="num" data-label="剩余">850<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">6</span></td>
+        <td class="bond card-head"><div class="bond-name">天壕转债</div><div class="bond-code">123092.SZ</div></td>
+        <td class="stk" data-label="正股">天壕能源</td>
+        <td class="num" data-label="剩余规模"><b>3.41</b><span class="unit">亿</span></td>
+        <td class="num" data-label="转股溢价"><span class="prem-badge prem-mid">38.61%</span></td>
+        <td class="num" data-label="评级"><span class="rating">A+</span></td>
+        <td class="num" data-label="现价">¥114.630</td>
+        <td class="num" data-label="YTM">7.85%</td>
+        <td class="num" data-label="剩余">16<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">7</span></td>
+        <td class="bond card-head"><div class="bond-name">绿茵转债</div><div class="bond-code">127034.SZ</div></td>
+        <td class="stk" data-label="正股">绿茵生态</td>
+        <td class="num" data-label="剩余规模"><b>4.28</b><span class="unit">亿</span></td>
+        <td class="num" data-label="转股溢价"><span class="prem-badge prem-low">23.30%</span></td>
+        <td class="num" data-label="评级"><span class="rating">AA-</span></td>
+        <td class="num" data-label="现价">¥113.131</td>
+        <td class="num" data-label="YTM">-0.30%</td>
+        <td class="num" data-label="剩余">143<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">8</span></td>
+        <td class="bond card-head"><div class="bond-name">昌红转债</div><div class="bond-code">123109.SZ</div></td>
+        <td class="stk" data-label="正股">昌红科技</td>
+        <td class="num" data-label="剩余规模"><b>4.59</b><span class="unit">亿</span></td>
+        <td class="num" data-label="转股溢价"><span class="prem-badge prem-low">17.99%</span></td>
+        <td class="num" data-label="评级"><span class="rating">AA-</span></td>
+        <td class="num" data-label="现价">¥124.679</td>
+        <td class="num" data-label="YTM">-25.08%</td>
+        <td class="num" data-label="剩余">114<span class="unit">天</span></td>
+      </tr>
+        </tbody>
+      </table></div>
+      <div class="s2-note">
+        <b>口径说明：</b>策略 2 为<b>独立选池</b>，不套用策略 1 的「现价 ≤100 元、YTM&gt;5%」过滤；按用户新增口径叠加<b>现价 ≤130 元</b>。三条件（小规模、低溢价、评级 A- 以上）与现价 ≤100 元完全不重叠（叠加则命中 0 只），故放宽至 ≤130 元后命中 8 只。评级口径按 AAA&gt;AA+&gt;AA&gt;AA-&gt;A+&gt;A&gt;A- 排序，A- 及以上保留；剩余规模取集思录 <code>curr_iss_amt</code>、转股溢价率取 <code>premium_rt</code>、现价取 <code>price</code>，均为集思录字段。<br>
+        <b>边界：</b>现价上限 ¥130 下仍有多只 YTM 为负，系价格高于到期赎回价所致；规模小、低溢价不等于低风险，部分债临近强赎/转股，条款博弈风险高。本模块为按您设定条件的<b>数据事实标注，非投资建议、未做回测</b>，未计入强赎/回售/下修条款、利息税与流动性冲击。
+      </div>
+    </div>
+  </div>
+
+  <div class="panel strategy3">
+    <div class="panel-h">策略 3 · 全市场 YTM 为正（YTM 降序） <span class="link-sub">独立成池 · 集思录全市场 310 只中命中 67 只 · 全部按 YTM 从高到低排列</span></div>
+    <div class="panel-b">
+      <div class="s3-hint">
+        口径：<b>YTM（集思录 ytm_rt）&gt; 0</b>，含正股 ST、低评级、高价债等全部 YTM 转正标的；不套用策略 1（现价 ≤100 / YTM&gt;5）与策略 2（小规模低溢价评级）条件。仅剔除已登记退市名单。命中 <b>67</b> 只，榜首 <b>闻泰转债</b> YTM <b>58.09%</b>。
+      </div>
+      <div class="strat-stat">
+        <span>命中 <b>67</b> 只</span>
+        <span>榜首 YTM <b>58.09%</b></span>
+        <span>现价 ≤100 元 <b>11</b> 只</span>
+        <span>现价 &gt;100 元 <b>56</b> 只</span>
+      </div>
+      <div class="table-scroll"><table>
+        <thead><tr>
+          <th>#</th><th>转债</th><th>正股</th><th class="num">现价</th><th class="num">涨跌幅</th>
+          <th class="num">YTM</th><th class="num">剩余规模</th><th class="num">转股溢价</th>
+          <th>评级</th><th class="num">债底价</th><th class="num">剩余</th>
+        </tr></thead>
+        <tbody>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-1">1</span></td>
+        <td class="bond card-head"><div class="bond-name">闻泰转债</div><div class="bond-code">110081.SH</div></td>
+        <td class="stk" data-label="正股">*ST闻泰</td>
+        <td class="num" data-label="现价">¥78.969</td>
+        <td class="num up" data-label="涨跌幅">+0.76%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-hot">58.09%</span></td>
+        <td class="num" data-label="剩余规模">71.500<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">38.81%</td>
+        <td class="num" data-label="评级"><span class="rating">BBB-</span></td>
+        <td class="num" data-label="债底价">¥94.16</td>
+        <td class="num" data-label="剩余">232<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-2">2</span></td>
+        <td class="bond card-head"><div class="bond-name">美锦转债</div><div class="bond-code">127061.SZ</div></td>
+        <td class="stk" data-label="正股">美锦能源</td>
+        <td class="num" data-label="现价">¥84.308</td>
+        <td class="num up" data-label="涨跌幅">+1.21%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-hot">30.53%</span></td>
+        <td class="num" data-label="剩余规模">27.740<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">4.86%</td>
+        <td class="num" data-label="评级"><span class="rating">A</span></td>
+        <td class="num" data-label="债底价">¥110.19</td>
+        <td class="num" data-label="剩余">499<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-3">3</span></td>
+        <td class="bond card-head"><div class="bond-name">宏图转债</div><div class="bond-code">118027.SH</div></td>
+        <td class="stk" data-label="正股">*ST航图</td>
+        <td class="num" data-label="现价">¥74.796</td>
+        <td class="num up" data-label="涨跌幅">+2.02%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-hot">26.08%</span></td>
+        <td class="num" data-label="剩余规模">5.520<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">41.53%</td>
+        <td class="num" data-label="评级"><span class="rating">CC</span></td>
+        <td class="num" data-label="债底价">¥45.04</td>
+        <td class="num" data-label="剩余">721<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">4</span></td>
+        <td class="bond card-head"><div class="bond-name">三房转债</div><div class="bond-code">110092.SH</div></td>
+        <td class="stk" data-label="正股">*ST三房</td>
+        <td class="num" data-label="现价">¥76.790</td>
+        <td class="num up" data-label="涨跌幅">+2.72%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-hot">21.12%</span></td>
+        <td class="num" data-label="剩余规模">21.185<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">41.05%</td>
+        <td class="num" data-label="评级"><span class="rating">A-</span></td>
+        <td class="num" data-label="债底价">¥94.36</td>
+        <td class="num" data-label="剩余">760<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">5</span></td>
+        <td class="bond card-head"><div class="bond-name">芳源转债</div><div class="bond-code">118020.SH</div></td>
+        <td class="stk" data-label="正股">芳源股份</td>
+        <td class="num" data-label="现价">¥90.457</td>
+        <td class="num up" data-label="涨跌幅">+1.94%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-mid">19.28%</span></td>
+        <td class="num" data-label="剩余规模">6.417<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">31.92%</td>
+        <td class="num" data-label="评级"><span class="rating">BBB</span></td>
+        <td class="num" data-label="债底价">¥95.61</td>
+        <td class="num" data-label="剩余">655<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">6</span></td>
+        <td class="bond card-head"><div class="bond-name">通22转债</div><div class="bond-code">110085.SH</div></td>
+        <td class="stk" data-label="正股">通威股份</td>
+        <td class="num" data-label="现价">¥98.027</td>
+        <td class="num up" data-label="涨跌幅">+0.69%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-mid">10.80%</span></td>
+        <td class="num" data-label="剩余规模">119.831<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">199.87%</td>
+        <td class="num" data-label="评级"><span class="rating">AAA</span></td>
+        <td class="num" data-label="债底价">¥108.86</td>
+        <td class="num" data-label="剩余">443<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">7</span></td>
+        <td class="bond card-head"><div class="bond-name">百畅转债</div><div class="bond-code">123175.SZ</div></td>
+        <td class="stk" data-label="正股">百川畅银</td>
+        <td class="num" data-label="现价">¥94.154</td>
+        <td class="num up" data-label="涨跌幅">+0.97%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-mid">10.32%</span></td>
+        <td class="num" data-label="剩余规模">4.199<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">67.68%</td>
+        <td class="num" data-label="评级"><span class="rating">BBB+</span></td>
+        <td class="num" data-label="债底价">¥90.08</td>
+        <td class="num" data-label="剩余">807<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">8</span></td>
+        <td class="bond card-head"><div class="bond-name">天23转债</div><div class="bond-code">118031.SH</div></td>
+        <td class="stk" data-label="正股">天合光能</td>
+        <td class="num" data-label="现价">¥97.129</td>
+        <td class="num up" data-label="涨跌幅">+0.64%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">9.64%</span></td>
+        <td class="num" data-label="剩余规模">58.512<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">88.38%</td>
+        <td class="num" data-label="评级"><span class="rating">AA</span></td>
+        <td class="num" data-label="债底价">¥113.68</td>
+        <td class="num" data-label="剩余">798<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">9</span></td>
+        <td class="bond card-head"><div class="bond-name">威唐转债</div><div class="bond-code">123088.SZ</div></td>
+        <td class="stk" data-label="正股">威唐工业</td>
+        <td class="num" data-label="现价">¥114.819</td>
+        <td class="num up" data-label="涨跌幅">+0.03%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">9.61%</span></td>
+        <td class="num" data-label="剩余规模">3.002<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">77.19%</td>
+        <td class="num" data-label="评级"><span class="rating">A+</span></td>
+        <td class="num" data-label="债底价">¥114.91</td>
+        <td class="num" data-label="剩余">7<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">10</span></td>
+        <td class="bond card-head"><div class="bond-name">江山转债</div><div class="bond-code">113625.SH</div></td>
+        <td class="stk" data-label="正股">江山欧派</td>
+        <td class="num" data-label="现价">¥112.859</td>
+        <td class="num up" data-label="涨跌幅">+0.42%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">9.04%</span></td>
+        <td class="num" data-label="剩余规模">5.825<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">170.77%</td>
+        <td class="num" data-label="评级"><span class="rating">A</span></td>
+        <td class="num" data-label="债底价">¥114.19</td>
+        <td class="num" data-label="剩余">185<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">11</span></td>
+        <td class="bond card-head"><div class="bond-name">天壕转债</div><div class="bond-code">123092.SZ</div></td>
+        <td class="stk" data-label="正股">天壕能源</td>
+        <td class="num" data-label="现价">¥114.630</td>
+        <td class="num flat" data-label="涨跌幅">0.00%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">7.85%</span></td>
+        <td class="num" data-label="剩余规模">3.406<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">38.61%</td>
+        <td class="num" data-label="评级"><span class="rating">A+</span></td>
+        <td class="num" data-label="债底价">¥114.79</td>
+        <td class="num" data-label="剩余">16<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">12</span></td>
+        <td class="bond card-head"><div class="bond-name">晶澳转债</div><div class="bond-code">127089.SZ</div></td>
+        <td class="stk" data-label="正股">晶澳科技</td>
+        <td class="num" data-label="现价">¥91.941</td>
+        <td class="num down" data-label="涨跌幅">-0.01%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">7.74%</span></td>
+        <td class="num" data-label="剩余规模">89.585<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">60.76%</td>
+        <td class="num" data-label="评级"><span class="rating">AA+</span></td>
+        <td class="num" data-label="债底价">¥106.4</td>
+        <td class="num" data-label="剩余">953<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">13</span></td>
+        <td class="bond card-head"><div class="bond-name">晶科转债</div><div class="bond-code">113048.SH</div></td>
+        <td class="stk" data-label="正股">晶科科技</td>
+        <td class="num" data-label="现价">¥109.381</td>
+        <td class="num down" data-label="涨跌幅">-0.07%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">6.47%</span></td>
+        <td class="num" data-label="剩余规模">15.453<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">61.90%</td>
+        <td class="num" data-label="评级"><span class="rating">AA</span></td>
+        <td class="num" data-label="债底价">¥111.35</td>
+        <td class="num" data-label="剩余">136<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">14</span></td>
+        <td class="bond card-head"><div class="bond-name">双良转债</div><div class="bond-code">110095.SH</div></td>
+        <td class="stk" data-label="正股">双良节能</td>
+        <td class="num" data-label="现价">¥99.003</td>
+        <td class="num up" data-label="涨跌幅">+0.42%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">5.28%</span></td>
+        <td class="num" data-label="剩余规模">14.003<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">26.34%</td>
+        <td class="num" data-label="评级"><span class="rating">AA-</span></td>
+        <td class="num" data-label="债底价">¥106.31</td>
+        <td class="num" data-label="剩余">974<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">15</span></td>
+        <td class="bond card-head"><div class="bond-name">希望转2</div><div class="bond-code">127049.SZ</div></td>
+        <td class="stk" data-label="正股">新希望</td>
+        <td class="num" data-label="现价">¥102.833</td>
+        <td class="num up" data-label="涨跌幅">+0.06%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">4.51%</span></td>
+        <td class="num" data-label="剩余规模">81.434<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">51.18%</td>
+        <td class="num" data-label="评级"><span class="rating">AAA</span></td>
+        <td class="num" data-label="债底价">¥105.61</td>
+        <td class="num" data-label="剩余">329<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">16</span></td>
+        <td class="bond card-head"><div class="bond-name">长海转债</div><div class="bond-code">123091.SZ</div></td>
+        <td class="stk" data-label="正股">长海股份</td>
+        <td class="num" data-label="现价">¥110.815</td>
+        <td class="num up" data-label="涨跌幅">+0.01%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">4.35%</span></td>
+        <td class="num" data-label="剩余规模">5.444<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">20.33%</td>
+        <td class="num" data-label="评级"><span class="rating">AA</span></td>
+        <td class="num" data-label="债底价">¥110.93</td>
+        <td class="num" data-label="剩余">15<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">17</span></td>
+        <td class="bond card-head"><div class="bond-name">三诺转债</div><div class="bond-code">123090.SZ</div></td>
+        <td class="stk" data-label="正股">三诺生物</td>
+        <td class="num" data-label="现价">¥111.840</td>
+        <td class="num up" data-label="涨跌幅">+0.01%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">4.02%</span></td>
+        <td class="num" data-label="剩余规模">4.984<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">125.89%</td>
+        <td class="num" data-label="评级"><span class="rating">AA</span></td>
+        <td class="num" data-label="债底价">¥111.94</td>
+        <td class="num" data-label="剩余">13<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">18</span></td>
+        <td class="bond card-head"><div class="bond-name">顺博转债</div><div class="bond-code">127068.SZ</div></td>
+        <td class="stk" data-label="正股">顺博合金</td>
+        <td class="num" data-label="现价">¥103.878</td>
+        <td class="num up" data-label="涨跌幅">+0.46%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">3.51%</span></td>
+        <td class="num" data-label="剩余规模">8.300<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">90.25%</td>
+        <td class="num" data-label="评级"><span class="rating">AA-</span></td>
+        <td class="num" data-label="债底价">¥105.99</td>
+        <td class="num" data-label="剩余">613<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">19</span></td>
+        <td class="bond card-head"><div class="bond-name">福莱转债</div><div class="bond-code">113059.SH</div></td>
+        <td class="stk" data-label="正股">福莱特</td>
+        <td class="num" data-label="现价">¥108.562</td>
+        <td class="num up" data-label="涨跌幅">+0.09%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">3.35%</span></td>
+        <td class="num" data-label="剩余规模">39.996<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">492.26%</td>
+        <td class="num" data-label="评级"><span class="rating">AA</span></td>
+        <td class="num" data-label="债底价">¥111.01</td>
+        <td class="num" data-label="剩余">529<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">20</span></td>
+        <td class="bond card-head"><div class="bond-name">韦尔转债</div><div class="bond-code">113616.SH</div></td>
+        <td class="stk" data-label="正股">豪威集团</td>
+        <td class="num" data-label="现价">¥109.800</td>
+        <td class="num down" data-label="涨跌幅">-0.01%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">3.32%</span></td>
+        <td class="num" data-label="剩余规模">24.319<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">135.02%</td>
+        <td class="num" data-label="评级"><span class="rating">AA+</span></td>
+        <td class="num" data-label="债底价">¥109.91</td>
+        <td class="num" data-label="剩余">20<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">21</span></td>
+        <td class="bond card-head"><div class="bond-name">科顺转债</div><div class="bond-code">123216.SZ</div></td>
+        <td class="stk" data-label="正股">科顺股份</td>
+        <td class="num" data-label="现价">¥109.353</td>
+        <td class="num up" data-label="涨跌幅">+0.21%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">3.06%</span></td>
+        <td class="num" data-label="剩余规模">21.959<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">94.82%</td>
+        <td class="num" data-label="评级"><span class="rating">AA-</span></td>
+        <td class="num" data-label="债底价">¥111.03</td>
+        <td class="num" data-label="剩余">970<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">22</span></td>
+        <td class="bond card-head"><div class="bond-name">禾丰转债</div><div class="bond-code">113647.SH</div></td>
+        <td class="stk" data-label="正股">禾丰股份</td>
+        <td class="num" data-label="现价">¥109.480</td>
+        <td class="num up" data-label="涨跌幅">+0.39%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">2.90%</span></td>
+        <td class="num" data-label="剩余规模">14.669<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">79.62%</td>
+        <td class="num" data-label="评级"><span class="rating">AA</span></td>
+        <td class="num" data-label="债底价">¥111.18</td>
+        <td class="num" data-label="剩余">501<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">23</span></td>
+        <td class="bond card-head"><div class="bond-name">太平转债</div><div class="bond-code">113627.SH</div></td>
+        <td class="stk" data-label="正股">太平鸟</td>
+        <td class="num" data-label="现价">¥108.230</td>
+        <td class="num up" data-label="涨跌幅">+0.08%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">2.74%</span></td>
+        <td class="num" data-label="剩余规模">7.996<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">103.13%</td>
+        <td class="num" data-label="评级"><span class="rating">AA</span></td>
+        <td class="num" data-label="债底价">¥108.97</td>
+        <td class="num" data-label="剩余">219<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">24</span></td>
+        <td class="bond card-head"><div class="bond-name">仙乐转债</div><div class="bond-code">123113.SZ</div></td>
+        <td class="stk" data-label="正股">仙乐健康</td>
+        <td class="num" data-label="现价">¥111.904</td>
+        <td class="num up" data-label="涨跌幅">+0.14%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">2.71%</span></td>
+        <td class="num" data-label="剩余规模">10.248<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">124.08%</td>
+        <td class="num" data-label="评级"><span class="rating">AA-</span></td>
+        <td class="num" data-label="债底价">¥112.21</td>
+        <td class="num" data-label="剩余">132<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">25</span></td>
+        <td class="bond card-head"><div class="bond-name">晶能转债</div><div class="bond-code">118034.SH</div></td>
+        <td class="stk" data-label="正股">晶科能源</td>
+        <td class="num" data-label="现价">¥104.966</td>
+        <td class="num up" data-label="涨跌幅">+0.86%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">2.56%</span></td>
+        <td class="num" data-label="剩余规模">83.216<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">24.47%</td>
+        <td class="num" data-label="评级"><span class="rating">AA+</span></td>
+        <td class="num" data-label="债底价">¥106.9</td>
+        <td class="num" data-label="剩余">864<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">26</span></td>
+        <td class="bond card-head"><div class="bond-name">裕兴转债</div><div class="bond-code">123144.SZ</div></td>
+        <td class="stk" data-label="正股">裕兴股份</td>
+        <td class="num" data-label="现价">¥113.243</td>
+        <td class="num up" data-label="涨跌幅">+1.33%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">2.50%</span></td>
+        <td class="num" data-label="剩余规模">5.997<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">73.45%</td>
+        <td class="num" data-label="评级"><span class="rating">A</span></td>
+        <td class="num" data-label="债底价">¥107.14</td>
+        <td class="num" data-label="剩余">490<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">27</span></td>
+        <td class="bond card-head"><div class="bond-name">巨星转债</div><div class="bond-code">113648.SH</div></td>
+        <td class="stk" data-label="正股">巨星农牧</td>
+        <td class="num" data-label="现价">¥108.721</td>
+        <td class="num up" data-label="涨跌幅">+1.72%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">2.38%</span></td>
+        <td class="num" data-label="剩余规模">8.997<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">66.29%</td>
+        <td class="num" data-label="评级"><span class="rating">AA-</span></td>
+        <td class="num" data-label="债底价">¥109</td>
+        <td class="num" data-label="剩余">504<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">28</span></td>
+        <td class="bond card-head"><div class="bond-name">圣晖转债</div><div class="bond-code">113712.SH</div></td>
+        <td class="stk" data-label="正股">圣晖集成</td>
+        <td class="num" data-label="现价">¥100.000</td>
+        <td class="num flat" data-label="涨跌幅">0.00%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">2.20%</span></td>
+        <td class="num" data-label="剩余规模">5.500<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">17.51%</td>
+        <td class="num" data-label="评级"><span class="rating">AA-</span></td>
+        <td class="num" data-label="债底价">¥95.54</td>
+        <td class="num" data-label="剩余">2176<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">29</span></td>
+        <td class="bond card-head"><div class="bond-name">卫宁转债</div><div class="bond-code">123104.SZ</div></td>
+        <td class="stk" data-label="正股">卫宁健康</td>
+        <td class="num" data-label="现价">¥119.342</td>
+        <td class="num down" data-label="涨跌幅">-0.01%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">2.07%</span></td>
+        <td class="num" data-label="剩余规模">9.699<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">36.22%</td>
+        <td class="num" data-label="评级"><span class="rating">AA</span></td>
+        <td class="num" data-label="债底价">¥119.5</td>
+        <td class="num" data-label="剩余">98<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">30</span></td>
+        <td class="bond card-head"><div class="bond-name">金23转债</div><div class="bond-code">113670.SH</div></td>
+        <td class="stk" data-label="正股">金牌家居</td>
+        <td class="num" data-label="现价">¥114.312</td>
+        <td class="num up" data-label="涨跌幅">+0.82%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">1.49%</span></td>
+        <td class="num" data-label="剩余规模">7.700<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">235.03%</td>
+        <td class="num" data-label="评级"><span class="rating">AA</span></td>
+        <td class="num" data-label="债底价">¥113.27</td>
+        <td class="num" data-label="剩余">861<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">31</span></td>
+        <td class="bond card-head"><div class="bond-name">蒙娜转债</div><div class="bond-code">127044.SZ</div></td>
+        <td class="stk" data-label="正股">蒙娜丽莎</td>
+        <td class="num" data-label="现价">¥110.873</td>
+        <td class="num up" data-label="涨跌幅">+0.17%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">1.48%</span></td>
+        <td class="num" data-label="剩余规模">3.368<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">163.29%</td>
+        <td class="num" data-label="评级"><span class="rating">AA-</span></td>
+        <td class="num" data-label="债底价">¥110.48</td>
+        <td class="num" data-label="剩余">251<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">32</span></td>
+        <td class="bond card-head"><div class="bond-name">精工转债</div><div class="bond-code">110086.SH</div></td>
+        <td class="stk" data-label="正股">精工钢构</td>
+        <td class="num" data-label="现价">¥111.651</td>
+        <td class="num up" data-label="涨跌幅">+0.41%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">1.42%</span></td>
+        <td class="num" data-label="剩余规模">19.999<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">74.16%</td>
+        <td class="num" data-label="评级"><span class="rating">AA</span></td>
+        <td class="num" data-label="债底价">¥111.18</td>
+        <td class="num" data-label="剩余">501<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">33</span></td>
+        <td class="bond card-head"><div class="bond-name">康泰转2</div><div class="bond-code">123119.SZ</div></td>
+        <td class="stk" data-label="正股">康泰生物</td>
+        <td class="num" data-label="现价">¥111.087</td>
+        <td class="num up" data-label="涨跌幅">+0.08%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">1.38%</span></td>
+        <td class="num" data-label="剩余规模">19.989<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">60.79%</td>
+        <td class="num" data-label="评级"><span class="rating">AA</span></td>
+        <td class="num" data-label="债底价">¥110.95</td>
+        <td class="num" data-label="剩余">219<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">34</span></td>
+        <td class="bond card-head"><div class="bond-name">锂科转债</div><div class="bond-code">118022.SH</div></td>
+        <td class="stk" data-label="正股">五矿新能</td>
+        <td class="num" data-label="现价">¥109.061</td>
+        <td class="num up" data-label="涨跌幅">+0.03%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">1.37%</span></td>
+        <td class="num" data-label="剩余规模">32.497<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">176.03%</td>
+        <td class="num" data-label="评级"><span class="rating">AA</span></td>
+        <td class="num" data-label="债底价">¥108.17</td>
+        <td class="num" data-label="剩余">673<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">35</span></td>
+        <td class="bond card-head"><div class="bond-name">东亚转债</div><div class="bond-code">111015.SH</div></td>
+        <td class="stk" data-label="正股">东亚药业</td>
+        <td class="num" data-label="现价">¥114.840</td>
+        <td class="num up" data-label="涨跌幅">+1.14%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">1.25%</span></td>
+        <td class="num" data-label="剩余规模">6.659<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">46.01%</td>
+        <td class="num" data-label="评级"><span class="rating">A+</span></td>
+        <td class="num" data-label="债底价">¥105.26</td>
+        <td class="num" data-label="剩余">941<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">36</span></td>
+        <td class="bond card-head"><div class="bond-name">铭利转债</div><div class="bond-code">123215.SZ</div></td>
+        <td class="stk" data-label="正股">铭利达</td>
+        <td class="num" data-label="现价">¥117.687</td>
+        <td class="num up" data-label="涨跌幅">+0.50%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">1.23%</span></td>
+        <td class="num" data-label="剩余规模">8.555<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">61.77%</td>
+        <td class="num" data-label="评级"><span class="rating">A+</span></td>
+        <td class="num" data-label="债底价">¥107.49</td>
+        <td class="num" data-label="剩余">969<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">37</span></td>
+        <td class="bond card-head"><div class="bond-name">天业转债</div><div class="bond-code">110087.SH</div></td>
+        <td class="stk" data-label="正股">新疆天业</td>
+        <td class="num" data-label="现价">¥108.000</td>
+        <td class="num down" data-label="涨跌幅">-0.11%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">1.09%</span></td>
+        <td class="num" data-label="剩余规模">29.975<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">71.81%</td>
+        <td class="num" data-label="评级"><span class="rating">AA+</span></td>
+        <td class="num" data-label="债底价">¥107.15</td>
+        <td class="num" data-label="剩余">563<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">38</span></td>
+        <td class="bond card-head"><div class="bond-name">健帆转债</div><div class="bond-code">123117.SZ</div></td>
+        <td class="stk" data-label="正股">健帆生物</td>
+        <td class="num" data-label="现价">¥109.380</td>
+        <td class="num up" data-label="涨跌幅">+0.08%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">1.06%</span></td>
+        <td class="num" data-label="剩余规模">9.998<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">126.27%</td>
+        <td class="num" data-label="评级"><span class="rating">AA</span></td>
+        <td class="num" data-label="债底价">¥109.07</td>
+        <td class="num" data-label="剩余">197<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">39</span></td>
+        <td class="bond card-head"><div class="bond-name">立高转债</div><div class="bond-code">123179.SZ</div></td>
+        <td class="stk" data-label="正股">立高食品</td>
+        <td class="num" data-label="现价">¥116.299</td>
+        <td class="num up" data-label="涨跌幅">+0.60%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.97%</span></td>
+        <td class="num" data-label="剩余规模">9.499<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">363.16%</td>
+        <td class="num" data-label="评级"><span class="rating">AA-</span></td>
+        <td class="num" data-label="债底价">¥112.77</td>
+        <td class="num" data-label="剩余">820<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">40</span></td>
+        <td class="bond card-head"><div class="bond-name">欧晶转债</div><div class="bond-code">127098.SZ</div></td>
+        <td class="stk" data-label="正股">欧晶科技</td>
+        <td class="num" data-label="现价">¥112.400</td>
+        <td class="num up" data-label="涨跌幅">+0.22%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.88%</span></td>
+        <td class="num" data-label="剩余规模">4.693<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">234.82%</td>
+        <td class="num" data-label="评级"><span class="rating">A+</span></td>
+        <td class="num" data-label="债底价">¥100.41</td>
+        <td class="num" data-label="剩余">1082<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">41</span></td>
+        <td class="bond card-head"><div class="bond-name">长汽转债</div><div class="bond-code">113049.SH</div></td>
+        <td class="stk" data-label="正股">长城汽车</td>
+        <td class="num" data-label="现价">¥106.541</td>
+        <td class="num up" data-label="涨跌幅">+0.07%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.86%</span></td>
+        <td class="num" data-label="剩余规模">34.950<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">239.41%</td>
+        <td class="num" data-label="评级"><span class="rating">AAA</span></td>
+        <td class="num" data-label="债底价">¥106.23</td>
+        <td class="num" data-label="剩余">184<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">42</span></td>
+        <td class="bond card-head"><div class="bond-name">科沃转债</div><div class="bond-code">113633.SH</div></td>
+        <td class="stk" data-label="正股">科沃斯</td>
+        <td class="num" data-label="现价">¥109.118</td>
+        <td class="num up" data-label="涨跌幅">+0.06%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.83%</span></td>
+        <td class="num" data-label="剩余规模">10.396<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">258.00%</td>
+        <td class="num" data-label="评级"><span class="rating">AA</span></td>
+        <td class="num" data-label="债底价">¥108.25</td>
+        <td class="num" data-label="剩余">357<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">43</span></td>
+        <td class="bond card-head"><div class="bond-name">盛泰转债</div><div class="bond-code">111009.SH</div></td>
+        <td class="stk" data-label="正股">盛泰集团</td>
+        <td class="num" data-label="现价">¥110.359</td>
+        <td class="num up" data-label="涨跌幅">+2.05%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.69%</span></td>
+        <td class="num" data-label="剩余规模">7.011<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">132.43%</td>
+        <td class="num" data-label="评级"><span class="rating">AA</span></td>
+        <td class="num" data-label="债底价">¥107.99</td>
+        <td class="num" data-label="剩余">700<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">44</span></td>
+        <td class="bond card-head"><div class="bond-name">奥维转债</div><div class="bond-code">118042.SH</div></td>
+        <td class="stk" data-label="正股">奥特维</td>
+        <td class="num" data-label="现价">¥116.401</td>
+        <td class="num up" data-label="涨跌幅">+0.48%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.68%</span></td>
+        <td class="num" data-label="剩余规模">11.399<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">185.86%</td>
+        <td class="num" data-label="评级"><span class="rating">AA-</span></td>
+        <td class="num" data-label="债底价">¥111.18</td>
+        <td class="num" data-label="剩余">976<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">45</span></td>
+        <td class="bond card-head"><div class="bond-name">华康转债</div><div class="bond-code">111018.SH</div></td>
+        <td class="stk" data-label="正股">华康股份</td>
+        <td class="num" data-label="现价">¥116.971</td>
+        <td class="num up" data-label="涨跌幅">+0.46%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.66%</span></td>
+        <td class="num" data-label="剩余规模">13.022<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">106.88%</td>
+        <td class="num" data-label="评级"><span class="rating">AA-</span></td>
+        <td class="num" data-label="债底价">¥110.77</td>
+        <td class="num" data-label="剩余">1113<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">46</span></td>
+        <td class="bond card-head"><div class="bond-name">苏利转债</div><div class="bond-code">113640.SH</div></td>
+        <td class="stk" data-label="正股">苏利股份</td>
+        <td class="num" data-label="现价">¥116.125</td>
+        <td class="num up" data-label="涨跌幅">+0.49%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.64%</span></td>
+        <td class="num" data-label="剩余规模">7.390<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">53.50%</td>
+        <td class="num" data-label="评级"><span class="rating">AA-</span></td>
+        <td class="num" data-label="债底价">¥114.14</td>
+        <td class="num" data-label="剩余">435<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">47</span></td>
+        <td class="bond card-head"><div class="bond-name">东南转债</div><div class="bond-code">127103.SZ</div></td>
+        <td class="stk" data-label="正股">东南网架</td>
+        <td class="num" data-label="现价">¥110.394</td>
+        <td class="num up" data-label="涨跌幅">+1.05%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.57%</span></td>
+        <td class="num" data-label="剩余规模">19.999<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">58.23%</td>
+        <td class="num" data-label="评级"><span class="rating">AA</span></td>
+        <td class="num" data-label="债底价">¥106.01</td>
+        <td class="num" data-label="剩余">1122<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">48</span></td>
+        <td class="bond card-head"><div class="bond-name">嘉诚转债</div><div class="bond-code">113656.SH</div></td>
+        <td class="stk" data-label="正股">嘉诚国际</td>
+        <td class="num" data-label="现价">¥115.918</td>
+        <td class="num up" data-label="涨跌幅">+0.45%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.54%</span></td>
+        <td class="num" data-label="剩余规模">7.998<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">142.86%</td>
+        <td class="num" data-label="评级"><span class="rating">A+</span></td>
+        <td class="num" data-label="债底价">¥108.26</td>
+        <td class="num" data-label="剩余">633<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">49</span></td>
+        <td class="bond card-head"><div class="bond-name">佩蒂转债</div><div class="bond-code">123133.SZ</div></td>
+        <td class="stk" data-label="正股">佩蒂股份</td>
+        <td class="num" data-label="现价">¥116.415</td>
+        <td class="num up" data-label="涨跌幅">+0.47%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.49%</span></td>
+        <td class="num" data-label="剩余规模">7.198<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">69.87%</td>
+        <td class="num" data-label="评级"><span class="rating">AA-</span></td>
+        <td class="num" data-label="债底价">¥114.54</td>
+        <td class="num" data-label="剩余">379<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">50</span></td>
+        <td class="bond card-head"><div class="bond-name">煜邦转债</div><div class="bond-code">118039.SH</div></td>
+        <td class="stk" data-label="正股">煜邦电力</td>
+        <td class="num" data-label="现价">¥115.540</td>
+        <td class="num up" data-label="涨跌幅">+0.23%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.42%</span></td>
+        <td class="num" data-label="剩余规模">4.104<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">81.38%</td>
+        <td class="num" data-label="评级"><span class="rating">A</span></td>
+        <td class="num" data-label="债底价">¥97.82</td>
+        <td class="num" data-label="剩余">955<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">51</span></td>
+        <td class="bond card-head"><div class="bond-name">博22转债</div><div class="bond-code">113650.SH</div></td>
+        <td class="stk" data-label="正股">苏博特</td>
+        <td class="num" data-label="现价">¥116.321</td>
+        <td class="num up" data-label="涨跌幅">+0.28%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.38%</span></td>
+        <td class="num" data-label="剩余规模">7.996<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">226.93%</td>
+        <td class="num" data-label="评级"><span class="rating">AA-</span></td>
+        <td class="num" data-label="债底价">¥113.07</td>
+        <td class="num" data-label="剩余">571<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">52</span></td>
+        <td class="bond card-head"><div class="bond-name">嘉益转债</div><div class="bond-code">123250.SZ</div></td>
+        <td class="stk" data-label="正股">嘉益股份</td>
+        <td class="num" data-label="现价">¥116.594</td>
+        <td class="num up" data-label="涨跌幅">+0.69%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.38%</span></td>
+        <td class="num" data-label="剩余规模">3.955<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">232.18%</td>
+        <td class="num" data-label="评级"><span class="rating">A+</span></td>
+        <td class="num" data-label="债底价">¥98.16</td>
+        <td class="num" data-label="剩余">1430<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">53</span></td>
+        <td class="bond card-head"><div class="bond-name">寿22转债</div><div class="bond-code">113660.SH</div></td>
+        <td class="stk" data-label="正股">寿仙谷</td>
+        <td class="num" data-label="现价">¥113.200</td>
+        <td class="num up" data-label="涨跌幅">+0.68%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.37%</span></td>
+        <td class="num" data-label="剩余规模">3.977<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">234.12%</td>
+        <td class="num" data-label="评级"><span class="rating">AA-</span></td>
+        <td class="num" data-label="债底价">¥109.05</td>
+        <td class="num" data-label="剩余">710<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">54</span></td>
+        <td class="bond card-head"><div class="bond-name">神马转债</div><div class="bond-code">110093.SH</div></td>
+        <td class="stk" data-label="正股">神马股份</td>
+        <td class="num" data-label="现价">¥109.230</td>
+        <td class="num up" data-label="涨跌幅">+0.64%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.32%</span></td>
+        <td class="num" data-label="剩余规模">22.197<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">87.39%</td>
+        <td class="num" data-label="评级"><span class="rating">AAA</span></td>
+        <td class="num" data-label="债底价">¥106.16</td>
+        <td class="num" data-label="剩余">829<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">55</span></td>
+        <td class="bond card-head"><div class="bond-name">中陆转债</div><div class="bond-code">123155.SZ</div></td>
+        <td class="stk" data-label="正股">中环海陆</td>
+        <td class="num" data-label="现价">¥117.008</td>
+        <td class="num up" data-label="涨跌幅">+0.18%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.25%</span></td>
+        <td class="num" data-label="剩余规模">3.600<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">106.91%</td>
+        <td class="num" data-label="评级"><span class="rating">A+</span></td>
+        <td class="num" data-label="债底价">¥109.05</td>
+        <td class="num" data-label="剩余">613<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">56</span></td>
+        <td class="bond card-head"><div class="bond-name">双乐转债</div><div class="bond-code">123264.SZ</div></td>
+        <td class="stk" data-label="正股">双乐股份</td>
+        <td class="num" data-label="现价">¥112.284</td>
+        <td class="num up" data-label="涨跌幅">+1.18%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.25%</span></td>
+        <td class="num" data-label="剩余规模">7.999<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">136.54%</td>
+        <td class="num" data-label="评级"><span class="rating">AA-</span></td>
+        <td class="num" data-label="债底价">¥99.36</td>
+        <td class="num" data-label="剩余">1844<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">57</span></td>
+        <td class="bond card-head"><div class="bond-name">韵达转债</div><div class="bond-code">127085.SZ</div></td>
+        <td class="stk" data-label="正股">韵达股份</td>
+        <td class="num" data-label="现价">¥110.793</td>
+        <td class="num up" data-label="涨跌幅">+0.27%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.20%</span></td>
+        <td class="num" data-label="剩余规模">24.499<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">112.57%</td>
+        <td class="num" data-label="评级"><span class="rating">AA+</span></td>
+        <td class="num" data-label="债底价">¥106.95</td>
+        <td class="num" data-label="剩余">855<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">58</span></td>
+        <td class="bond card-head"><div class="bond-name">欧22转债</div><div class="bond-code">113655.SH</div></td>
+        <td class="stk" data-label="正股">欧派家居</td>
+        <td class="num" data-label="现价">¥113.441</td>
+        <td class="num up" data-label="涨跌幅">+0.28%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.19%</span></td>
+        <td class="num" data-label="剩余规模">19.999<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">95.96%</td>
+        <td class="num" data-label="评级"><span class="rating">AA</span></td>
+        <td class="num" data-label="债底价">¥110.54</td>
+        <td class="num" data-label="剩余">606<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">59</span></td>
+        <td class="bond card-head"><div class="bond-name">兴业转债</div><div class="bond-code">113052.SH</div></td>
+        <td class="stk" data-label="正股">兴业银行</td>
+        <td class="num" data-label="现价">¥111.105</td>
+        <td class="num up" data-label="涨跌幅">+0.01%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.17%</span></td>
+        <td class="num" data-label="剩余规模">413.500<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">15.11%</td>
+        <td class="num" data-label="评级"><span class="rating">AAA</span></td>
+        <td class="num" data-label="债底价">¥109.64</td>
+        <td class="num" data-label="剩余">384<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">60</span></td>
+        <td class="bond card-head"><div class="bond-name">永东转2</div><div class="bond-code">127059.SZ</div></td>
+        <td class="stk" data-label="正股">永东股份</td>
+        <td class="num" data-label="现价">¥116.745</td>
+        <td class="num up" data-label="涨跌幅">+0.47%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.17%</span></td>
+        <td class="num" data-label="剩余规模">3.790<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">62.96%</td>
+        <td class="num" data-label="评级"><span class="rating">AA-</span></td>
+        <td class="num" data-label="债底价">¥113.72</td>
+        <td class="num" data-label="剩余">487<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">61</span></td>
+        <td class="bond card-head"><div class="bond-name">汇通转债</div><div class="bond-code">113665.SH</div></td>
+        <td class="stk" data-label="正股">汇通集团</td>
+        <td class="num" data-label="现价">¥118.214</td>
+        <td class="num up" data-label="涨跌幅">+1.13%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.12%</span></td>
+        <td class="num" data-label="剩余规模">3.596<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">68.37%</td>
+        <td class="num" data-label="评级"><span class="rating">A+</span></td>
+        <td class="num" data-label="债底价">¥108.2</td>
+        <td class="num" data-label="剩余">738<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">62</span></td>
+        <td class="bond card-head"><div class="bond-name">甬金转债</div><div class="bond-code">113636.SH</div></td>
+        <td class="stk" data-label="正股">甬金股份</td>
+        <td class="num" data-label="现价">¥117.389</td>
+        <td class="num up" data-label="涨跌幅">+0.12%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.10%</span></td>
+        <td class="num" data-label="剩余规模">9.995<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">53.05%</td>
+        <td class="num" data-label="评级"><span class="rating">AA-</span></td>
+        <td class="num" data-label="债底价">¥115.09</td>
+        <td class="num" data-label="剩余">370<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">63</span></td>
+        <td class="bond card-head"><div class="bond-name">志邦转债</div><div class="bond-code">113693.SH</div></td>
+        <td class="stk" data-label="正股">志邦家居</td>
+        <td class="num" data-label="现价">¥113.815</td>
+        <td class="num up" data-label="涨跌幅">+1.44%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.10%</span></td>
+        <td class="num" data-label="剩余规模">6.700<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">152.36%</td>
+        <td class="num" data-label="评级"><span class="rating">AA</span></td>
+        <td class="num" data-label="债底价">¥104.92</td>
+        <td class="num" data-label="剩余">1561<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">64</span></td>
+        <td class="bond card-head"><div class="bond-name">建龙转债</div><div class="bond-code">118032.SH</div></td>
+        <td class="stk" data-label="正股">建龙微纳</td>
+        <td class="num" data-label="现价">¥118.297</td>
+        <td class="num up" data-label="涨跌幅">+0.50%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.08%</span></td>
+        <td class="num" data-label="剩余规模">6.999<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">244.49%</td>
+        <td class="num" data-label="评级"><span class="rating">AA-</span></td>
+        <td class="num" data-label="债底价">¥112.47</td>
+        <td class="num" data-label="剩余">821<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">65</span></td>
+        <td class="bond card-head"><div class="bond-name">银邦转债</div><div class="bond-code">123252.SZ</div></td>
+        <td class="stk" data-label="正股">银邦股份</td>
+        <td class="num" data-label="现价">¥117.274</td>
+        <td class="num up" data-label="涨跌幅">+1.10%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.07%</span></td>
+        <td class="num" data-label="剩余规模">7.846<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">99.17%</td>
+        <td class="num" data-label="评级"><span class="rating">AA-</span></td>
+        <td class="num" data-label="债底价">¥106.03</td>
+        <td class="num" data-label="剩余">1491<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">66</span></td>
+        <td class="bond card-head"><div class="bond-name">东宝转债</div><div class="bond-code">123214.SZ</div></td>
+        <td class="stk" data-label="正股">东宝生物</td>
+        <td class="num" data-label="现价">¥116.444</td>
+        <td class="num up" data-label="涨跌幅">+0.88%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.02%</span></td>
+        <td class="num" data-label="剩余规模">4.549<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">78.02%</td>
+        <td class="num" data-label="评级"><span class="rating">A+</span></td>
+        <td class="num" data-label="债底价">¥103.12</td>
+        <td class="num" data-label="剩余">966<span class="unit">天</span></td>
+      </tr>
+      <tr>
+        <td class="rank card-head"><span class="rank-badge rank-n">67</span></td>
+        <td class="bond card-head"><div class="bond-name">李子转债</div><div class="bond-code">111014.SH</div></td>
+        <td class="stk" data-label="正股">李子园</td>
+        <td class="num" data-label="现价">¥115.259</td>
+        <td class="num up" data-label="涨跌幅">+0.74%</td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-low">0.01%</span></td>
+        <td class="num" data-label="剩余规模">5.999<span class="unit">亿</span></td>
+        <td class="num muted" data-label="转股溢价">147.18%</td>
+        <td class="num" data-label="评级"><span class="rating">AA</span></td>
+        <td class="num" data-label="债底价">¥110</td>
+        <td class="num" data-label="剩余">925<span class="unit">天</span></td>
+      </tr>
+        </tbody>
+      </table></div>
+      <div class="s3-note">
+        <b>口径说明：</b>策略 3 为<b>独立选池</b>，从集思录全市场 310 只中取 <code>ytm_rt</code> &gt; 0 的全部 67 只，按 <b>YTM 从高到低排序</b>，全量展示（Top10 榜单之外亦保留）。YTM 为集思录计算字段（<code>ytm_rt</code>，含其息税假设），本页不自行折现。<br>
+        <b>边界：</b>YTM 为正≠无风险：榜单含正股 ST、低评级、临近到期（年化被放大）及零成交（价格陈旧）标的，高 YTM 多为风险定价；现价高于到期赎回价的债到期兑付可能亏损。本模块为按您设定条件的<b>数据事实标注，非投资建议、未做回测</b>，未计入强赎/回售/下修条款、利息税、资金管理、交易成本与流动性冲击。
+      </div>
+    </div>
+  </div>
+
+  <div class="alert">
+    <div class="alert-h">
+      <span class="bell">🔔</span>
+      <span class="alert-title">每日临期债 · 套利机会提醒</span>
+      <span class="alert-date">口径日 2026-12-08</span>
+    </div>
+    <div class="alert-lead">
+      截至口径日，剩余 1 年内到期的可转债共 <b>1 只</b>；其中现价低于集思录纯债价值（债底）且 YTM 为正的 <b>1 只</b>。下表按「折价安全垫 × 0.5 + YTM × 0.5」复合分取前 1。
+      <div class="alert-stat">
+        <span>榜首折价垫 +19.24%</span>
+        <span>榜首 YTM 58.09%</span>
+        <span>平均剩余 232 天</span>
+      </div>
+    </div>
+    <div class="alert-table-wrap">
+    <table class="alert-table">
+      <thead><tr>
+        <th>#</th><th>转债</th><th>正股 / 提示</th><th class="num">现价</th><th class="num">涨跌幅</th>
+        <th class="num">债底价</th><th class="num">折价安全垫</th><th class="num">YTM</th>
+        <th class="num">剩余</th><th>评级</th>
+      </tr></thead>
+      <tbody>
+      <tr class="data-row">
+        <td class="rank card-head"><span class="rank-badge rank-1">1</span></td>
+        <td class="bond card-head"><div class="bond-name">闻泰转债</div><div class="bond-code">110081.SH</div></td>
+        <td class="stk" data-label="正股">*ST闻泰 <span class="tag tag-warn">正股ST</span><span class="tag tag-warn">低评级</span></td>
+        <td class="num" data-label="现价">¥78.969</td>
+        <td class="num up" data-label="涨跌幅">+0.76%</td>
+        <td class="num" data-label="债底价">¥94.16</td>
+        <td class="num" data-label="折价垫"><span class="op-badge op-good">+19.24%</span></td>
+        <td class="num" data-label="YTM"><span class="ytm-badge ytm-hot">58.09%</span></td>
+        <td class="num" data-label="剩余">232<span class="unit">天</span></td>
+        <td class="num" data-label="评级"><span class="rating">BBB-</span></td>
+      </tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="alert-note">
+      <b>⚠️ 这不是无风险套利。</b>「折价安全垫」= (集思录纯债价值 − 现价) / 现价，衡量现价相对债底的回归空间，仅在发行人<b>足额兑付</b>时才可实现。榜单前列多为 ST 正股、低评级（CC/BBB）标的，高折价本质是市场对违约风险的定价，到期兑付存在不确定性。超短期标的（&lt;60天）绝对收益很小、年化 YTM 被放大，参考价值有限。本模块未计入强赎 / 回售 / 下修条款与利息税，也未按冲击成本调整。以上为数据事实，不构成投资建议。
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="k">榜首 YTM</div><div class="v">58.09<small> %</small></div></div>
+    <div class="card"><div class="k">入选平均 YTM（10 只）</div><div class="v">19.89<small> %</small></div></div>
+    <div class="card"><div class="k">面值折价（现价&lt;100）</div><div class="v">10<small> / 10 只</small></div></div>
+    <div class="card"><div class="k">临期套利候选</div><div class="v">1<small> / 1 只</small></div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h">收益率分布</div>
+    <div class="panel-b"><div class="chart">
+        <div class="bar-item">
+          <div class="bar-label">1. 闻泰转债</div>
+          <div class="bar-track"><div class="bar-fill ytm-hot" style="width:100.0%"></div></div>
+          <div class="bar-val">58.09%</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label">2. 美锦转债</div>
+          <div class="bar-track"><div class="bar-fill ytm-hot" style="width:52.6%"></div></div>
+          <div class="bar-val">30.53%</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label">3. 宏图转债</div>
+          <div class="bar-track"><div class="bar-fill ytm-hot" style="width:44.9%"></div></div>
+          <div class="bar-val">26.08%</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label">4. 三房转债</div>
+          <div class="bar-track"><div class="bar-fill ytm-hot" style="width:36.4%"></div></div>
+          <div class="bar-val">21.12%</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label">5. 芳源转债</div>
+          <div class="bar-track"><div class="bar-fill ytm-mid" style="width:33.2%"></div></div>
+          <div class="bar-val">19.28%</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label">6. 通22转债</div>
+          <div class="bar-track"><div class="bar-fill ytm-mid" style="width:18.6%"></div></div>
+          <div class="bar-val">10.80%</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label">7. 百畅转债</div>
+          <div class="bar-track"><div class="bar-fill ytm-mid" style="width:17.8%"></div></div>
+          <div class="bar-val">10.32%</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label">8. 天23转债</div>
+          <div class="bar-track"><div class="bar-fill ytm-low" style="width:16.6%"></div></div>
+          <div class="bar-val">9.64%</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label">9. 晶澳转债</div>
+          <div class="bar-track"><div class="bar-fill ytm-low" style="width:13.3%"></div></div>
+          <div class="bar-val">7.74%</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label">10. 双良转债</div>
+          <div class="bar-track"><div class="bar-fill ytm-low" style="width:9.1%"></div></div>
+          <div class="bar-val">5.28%</div>
+        </div>
+    </div></div>
+  </div>
+
+  <div class="panel risk">
+    <div class="panel-h">风险提示：为什么这些债的 YTM 这么高？</div>
+    <div class="panel-b"><ul>
+      <li><b>高 YTM 多为风险定价，而非无风险收益。</b>榜单中 闻泰转债（YTM 58.09%）、闻泰/宏图/三房（正股 *ST）等，高收益率反映的是市场对未来偿债能力的担忧，到期足额兑付存在不确定性。</li>
+      <li><b>临近到期标的的年化 YTM 会被放大。</b>剩余天数极少的标的，微小价差折算成年化后 YTM 会被显著放大，绝对收益其实很小，参考价值有限。</li>
+      <li><b>零成交导致价格陈旧。</b>当日零成交（涨跌幅为 0 且前收=收盘）的标的，其收盘价为前收价，YTM 基于该静态价格计算，未必反映可实际成交的收益率。</li>
+      <li><b>流动性差异大。</b>小规模标的剩余规模可低至千万级，而高评级大规模债可达数十亿；小规模标的冲击成本高，实际成交价可能明显偏离。</li>
+      <li>YTM、溢价率、债底均为集思录计算字段；未计入强赎/回售/下修条款与利息税，为"持有至到期且不违约"假设下的测算值，非官方承诺收益。</li>
+    </ul></div>
+  </div>
+
+  <div class="panel">
+    <details>
+      <summary>数据口径、取数台账与边界说明（点击展开）</summary>
+      <div class="ledger">
+        <p><b>数据来源：</b>全部来自集思录（jisilu.cn）可转债列表接口 <code>/data/cbnew/cb_list_new/</code>，以用户提供的登录 Cookie 鉴权获取；抓取时间 2026-12-08T03:23:45。本版已按用户要求<b>从 Tushare 切换为集思录</b>，不再使用任何 Tushare 接口。原始响应落盘 <code>jisilu_raw_20261208.json</code> 可复核。</p>
+        <p><b>取数量：</b>集思录当日全场 10 只（2026-12-08 收盘后快照）；字段含现价、涨跌幅、到期收益率 ytm_rt、转股溢价率 premium_rt、纯债价值 bond_value、纯债溢价率、正股涨跌 sincrease_rt、到期日、剩余规模、评级、正股代码。</p>
+        <p><b>筛选与排除：</b>按用户要求<b>仅保留现价 ≤100 元、且 YTM &gt;5% 的转债</b>：全市场 299 只现价 &gt;100 元的债、1 只 YTM ≤5% 及 0 只 YTM 缺失的债，已从全部板块（TOP 明细、高抛低吸策略、临期提醒）剔除；以同时满足两条件的存续标的为有效样本（10 只）。临期口径为剩余 ≤365 天且 &gt;0 天（1 只），套利候选另需现价 &lt; 集思录纯债价值且 YTM&gt;0（1 只）。集思录当日列表已不含中装转2（127033.SZ）。</p>
+        <p><b>人工排除名单：</b>中装转2（127033.SZ）。中装转2系用户反馈退市后人工登记排除；集思录当日列表已无该债，双重确认。名单保存在 <code>exclusions.json</code>，如需恢复可移除。</p>
+        <p><b>计算口径：</b>YTM 直接采用集思录计算字段 <code>ytm_rt</code>（集思录口径，含其息税假设），本页<b>不自行做现金流折现</b>；转股溢价率、纯债价值、纯债溢价率同为集思录字段。折价安全垫 = (集思录纯债价值 − 现价) / 现价；复合分 = 折价安全垫 × 0.5 + YTM × 0.5。上述均为集思录<b>计算值</b>，非官方披露字段，口径由集思录定义。</p>
+        <p><b>策略 1（高 YTM + 高抛低吸标注）：</b>按用户设定阈值 <code>105</code> / <code>125</code> 对快照价机械分段：现价 &lt; 105 为进货区、105–125 为持有区、&gt; 125 为止盈区；「距止盈还需涨」=(止盈线−现价)/现价、「高于进货线」=(现价−进货线)/现价，均为快照价计算值。该规则<b>未经回测、非投资建议</b>，未含资金管理与交易成本，当前样本全部入选进货区系现价 ≤100 元筛选口径所致。</p>
+        <p><b>策略 2（小规模 + 低溢价 + 中高评级 + 现价≤130）：</b><b>独立成池</b>，从集思录全市场 310 只筛选：剩余规模 <code>curr_iss_amt</code> ≤ 5 亿、转股溢价率 <code>premium_rt</code> ≤ 60%、评级 <code>rating_cd</code> ≥ A-（AAA&gt;AA+&gt;AA&gt;AA-&gt;A+&gt;A&gt;A-），并按用户新增口径叠加现价 <code>price</code> ≤ 130 元，命中 8 只，按剩余规模升序取 TOP8。不套用策略 1 的现价 ≤100 / YTM&gt;5 口径（叠加 ≤100 则 0 命中）。同样<b>未经回测、非投资建议</b>。</p>
+        <p><b>策略 3（全市场 YTM 为正 · YTM 降序）：</b><b>独立成池</b>，从集思录全市场 310 只中取 <code>ytm_rt</code> &gt; 0（严格大于 0，缺失剔除）的全部 67 只，仅剔除人工登记退市名单，按 YTM 从高到低排序并<b>全量展示</b>；不套用策略 1（现价 ≤100 / YTM&gt;5）与策略 2（小规模低溢价评级）口径。YTM 榜首 闻泰转债（58.09%）。同样<b>未经回测、非投资建议</b>；YTM 为正可能来自风险定价、临近年化放大或陈旧价格，不代表无风险收益。</p>
+        <p><b>边界与缺失：</b>集思录为第三方数据源，非交易所/Tushare 官方接口，字段定义与精度以其为准；已退市债不在其列表中；价格与规模差异导致的可成交性未纳入测算；未计入强赎/回售/下修条款与利息税。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="disclaimer">
+    <b>免责声明：</b>以上结果为按您设定条件过滤出的数据事实，不构成投资建议；股市有风险，历史表现不预示未来收益，决策需自担风险。
+  </div>
+
+  <footer>YTM 与折价安全垫均为集思录计算值，数据截至 2026-12-08 收盘 · 云端每 5 分钟自动更新，页面每 30 秒自动刷新<br>
+    <a href="可转债牛散跟踪.html" style="color:var(--accent);font-weight:700;text-decoration:none">→ 查看可转债牛散跟踪（疑似个人持有人）</a>
+  </footer>
+</div>
+<script>
+function toggleFlow(i){
+  var el=document.getElementById('flow-'+i);
+  el.classList.toggle('flow-open');
+}
+
+(function(){
+  var KEY='meow_board_gomoku_passed';
+  var N=15, CELL=24, PAD=18, SZ=372;
+  var HUMAN=1, AI=2, EMPTY=0;
+  var board=[], over=false, thinking=false;
+  var mask=document.getElementById('gate');
+  var statusEl=document.getElementById('gateStatus');
+  var canvas=document.getElementById('gateBoard');
+  var ctx=canvas.getContext('2d');
+  function setStatus(t,color){statusEl.textContent=t;statusEl.style.color=color||'var(--accent)';}
+  function lock(){mask.classList.remove('hide');document.body.classList.add('gate-locked');}
+  function unlock(){mask.classList.add('hide');document.body.classList.remove('gate-locked');}
+  try{ if(sessionStorage.getItem(KEY)==='1'){ unlock(); return; } }catch(e){}
+
+  function pos(i){return PAD+i*CELL;}
+  function inb(x,y){return x>=0&&y>=0&&x<N&&y<N;}
+  function reset(){
+    board=[]; for(var y=0;y<N;y++){board.push(new Array(N).fill(EMPTY));}
+    over=false;thinking=false;draw();setStatus('轮到你落子');
+  }
+  function draw(){
+    ctx.fillStyle='#f2d9a7';ctx.fillRect(0,0,SZ,SZ);
+    ctx.strokeStyle='#9c7b45';ctx.lineWidth=1;
+    for(var i=0;i<N;i++){
+      ctx.beginPath();ctx.moveTo(pos(0),pos(i));ctx.lineTo(pos(N-1),pos(i));ctx.stroke();
+      ctx.beginPath();ctx.moveTo(pos(i),pos(0));ctx.lineTo(pos(i),pos(N-1));ctx.stroke();
+    }
+    ctx.fillStyle='#9c7b45';
+    [[3,3],[3,11],[11,3],[11,11],[7,7]].forEach(function(p){
+      ctx.beginPath();ctx.arc(pos(p[0]),pos(p[1]),3,0,Math.PI*2);ctx.fill();
+    });
+    for(var y=0;y<N;y++)for(var x=0;x<N;x++)if(board[y][x]!==EMPTY)drawStone(x,y,board[y][x]);
+  }
+  function drawStone(x,y,who){
+    var cx=pos(x),cy=pos(y),r=CELL*0.42;
+    ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
+    ctx.fillStyle=who===HUMAN?'#26292e':'#ffffff';ctx.fill();
+    ctx.strokeStyle=who===HUMAN?'#111':'#b9b9b9';ctx.lineWidth=1;ctx.stroke();
+    ctx.beginPath();ctx.arc(cx-r*0.28,cy-r*0.28,r*0.22,0,Math.PI*2);
+    ctx.fillStyle=who===HUMAN?'rgba(255,255,255,.22)':'rgba(255,255,255,.95)';ctx.fill();
+  }
+  function checkWin(x,y,who){
+    var dirs=[[1,0],[0,1],[1,1],[1,-1]];
+    for(var d=0;d<4;d++){
+      var dx=dirs[d][0],dy=dirs[d][1],cnt=1;
+      for(var s=1;s<5;s++){var nx=x+dx*s,ny=y+dy*s;if(inb(nx,ny)&&board[ny][nx]===who)cnt++;else break;}
+      for(var s=1;s<5;s++){var nx=x-dx*s,ny=y-dy*s;if(inb(nx,ny)&&board[ny][nx]===who)cnt++;else break;}
+      if(cnt>=5)return true;
+    }
+    return false;
+  }
+  function evalPoint(x,y,who){
+    var total=0,dirs=[[1,0],[0,1],[1,1],[1,-1]];
+    for(var d=0;d<4;d++){
+      var dx=dirs[d][0],dy=dirs[d][1],cnt=1,openA=0,openB=0;
+      for(var s=1;s<=4;s++){
+        var nx=x+dx*s,ny=y+dy*s;
+        if(inb(nx,ny)&&board[ny][nx]===who)cnt++;
+        else{if(inb(nx,ny)&&board[ny][nx]===EMPTY)openA=1;break;}
+      }
+      for(var s=1;s<=4;s++){
+        var nx=x-dx*s,ny=y-dy*s;
+        if(inb(nx,ny)&&board[ny][nx]===who)cnt++;
+        else{if(inb(nx,ny)&&board[ny][nx]===EMPTY)openB=1;break;}
+      }
+      if(cnt>=5)return 1000000;
+      if(cnt===4)total+=(openA&&openB)?100000:10000;
+      else if(cnt===3)total+=(openA&&openB)?5000:500;
+      else if(cnt===2)total+=(openA&&openB)?300:30;
+      else total+=5;
+    }
+    return total;
+  }
+  function aiChoose(){
+    var x,y,best=null,bestScore=-1,defW=0.8;
+    for(y=0;y<N;y++)for(x=0;x<N;x++){
+      if(board[y][x]!==EMPTY)continue;
+      if(evalPoint(x,y,AI)>=1000000)return {x:x,y:y};
+    }
+    for(y=0;y<N;y++)for(x=0;x<N;x++){
+      if(board[y][x]!==EMPTY)continue;
+      var sc=evalPoint(x,y,AI)+defW*evalPoint(x,y,HUMAN)+Math.random()*12;
+      if(sc>bestScore){bestScore=sc;best={x:x,y:y};}
+    }
+    return best;
+  }
+  function isFull(){for(var y=0;y<N;y++)for(var x=0;x<N;x++)if(board[y][x]===EMPTY)return false;return true;}
+  function finish(result){
+    over=true;
+    if(result==='win'){
+      setStatus('🎉 你赢了！正在进入看板…','var(--down)');
+      try{sessionStorage.setItem(KEY,'1');}catch(e){}
+      setTimeout(unlock,850);
+    }else if(result==='lose'){setStatus('🐱 喵喵赢了，再来一局？','var(--red)');}
+    else{setStatus('平局，再来一局？','var(--muted)');}
+  }
+  canvas.addEventListener('click',function(e){
+    if(over||thinking)return;
+    var r=canvas.getBoundingClientRect();
+    var px=(e.clientX-r.left)*(SZ/r.width),py=(e.clientY-r.top)*(SZ/r.height);
+    var x=Math.round((px-PAD)/CELL),y=Math.round((py-PAD)/CELL);
+    if(!inb(x,y)||board[y][x]!==EMPTY)return;
+    if(Math.abs(px-pos(x))>CELL/2||Math.abs(py-pos(y))>CELL/2)return;
+    board[y][x]=HUMAN;draw();
+    if(checkWin(x,y,HUMAN)){finish('win');return;}
+    if(isFull()){finish('draw');return;}
+    thinking=true;setStatus('喵喵思考中…','var(--muted)');
+    setTimeout(function(){
+      var m=aiChoose();
+      if(m){board[m.y][m.x]=AI;draw();
+        if(checkWin(m.x,m.y,AI)){thinking=false;finish('lose');return;}
+      }
+      if(isFull()){thinking=false;finish('draw');return;}
+      thinking=false;setStatus('轮到你落子');
+    },260);
+  });
+  document.getElementById('gateRestart').addEventListener('click',reset);
+  var play=document.getElementById('gatePlay'), quiz=document.getElementById('gateQuiz');
+  var quizForm=document.getElementById('gateQuizForm'), quizInput=document.getElementById('gateQuizInput');
+  var quizMsg=document.getElementById('gateQuizMsg');
+  document.getElementById('gateGiveUp').addEventListener('click',function(){
+    play.classList.add('hide');quiz.classList.remove('hide');quizMsg.textContent='';quizInput.focus();
+  });
+  document.getElementById('gateBack').addEventListener('click',function(){
+    quiz.classList.add('hide');play.classList.remove('hide');
+  });
+  quizForm.addEventListener('submit',function(e){
+    e.preventDefault();
+    var v=(quizInput.value||'').replace(/\s+/g,'');
+    if(v==='喵喵酱'){
+      try{sessionStorage.setItem(KEY,'1');}catch(e){}
+      quizMsg.style.color='var(--down)';quizMsg.textContent='回答正确，欢迎回来，喵~';
+      setTimeout(unlock,600);
+    }else{
+      quizMsg.style.color='var(--red)';quizMsg.textContent='答案不对哦，再想想喵~';
+      quizInput.select();
+    }
+  });
+  // ===== 斗地主 · 地狱难度（你是地主，两名喵喵农民记牌协同） =====
+  // ===== DDZ_ENGINE_START =====
+  function dCounts(cs){var m={};for(var i=0;i<cs.length;i++)m[cs[i].r]=(m[cs[i].r]||0)+1;return m;}
+  function dConsec(rs){for(var i=1;i<rs.length;i++)if(rs[i]!==rs[i-1]+1)return false;return true;}
+  function dDeck(){
+    var d=[],r,s;
+    for(r=3;r<=15;r++)for(s=0;s<4;s++)d.push({r:r,s:s});
+    d.push({r:16,s:0});d.push({r:17,s:0});
+    return d;
+  }
+  function dShuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function dCombo(cs){
+    if(!cs||!cs.length)return null;
+    var m=dCounts(cs),rs=[],k;
+    for(k in m)rs.push(+k);
+    rs.sort(function(a,b){return a-b;});
+    var n=cs.length;
+    if(n===1)return {t:'single',r:rs[0],n:1};
+    if(n===2&&rs.length===1)return {t:'pair',r:rs[0],n:2};
+    if(n===3&&rs.length===1)return {t:'triple',r:rs[0],n:3};
+    if(n===4&&rs.length===1)return {t:'bomb',r:rs[0],n:4};
+    if(n===2&&rs[0]===16&&rs[1]===17)return {t:'rocket',r:17,n:2};
+    if(n===4&&rs.length===2&&(m[rs[0]]===3||m[rs[1]]===3)){
+      return {t:'triple_single',r:m[rs[0]]===3?rs[0]:rs[1],n:4};
+    }
+    if(n===5&&rs.length===2){
+      var t3=(m[rs[0]]===3)?rs[0]:((m[rs[1]]===3)?rs[1]:0);
+      var p2=(m[rs[0]]===2)?rs[0]:((m[rs[1]]===2)?rs[1]:0);
+      if(t3&&p2&&t3!==p2)return {t:'triple_pair',r:t3,n:5};
+    }
+    if(n===6||n===8){
+      var fr=0;
+      for(k=0;k<rs.length;k++)if(m[rs[k]]===4)fr=rs[k];
+      if(fr){
+        var rest=[],i;
+        for(i=0;i<cs.length;i++)if(cs[i].r!==fr)rest.push(cs[i]);
+        if(n===6&&rest.length===2)return {t:'four_two_single',r:fr,n:6};
+        if(n===8){
+          var rm=dCounts(rest),keys=[],good=true;
+          for(k in rm)keys.push(+k);
+          if(keys.length===2){for(i=0;i<keys.length;i++)if(rm[keys[i]]!==2)good=false;
+            if(good)return {t:'four_two_pair',r:fr,n:8};}
+        }
+      }
+    }
+    if(n>=5&&rs.length===n&&rs[0]>=3&&rs[n-1]<=14&&dConsec(rs))return {t:'straight',r:rs[n-1],n:n};
+    if(n>=6&&n%2===0&&rs.length===n/2&&rs[0]>=3&&rs[rs.length-1]<=14&&dConsec(rs)){
+      var ok=true;for(k=0;k<rs.length;k++)if(m[rs[k]]!==2)ok=false;
+      if(ok)return {t:'pair_straight',r:rs[n-1],n:n};
+    }
+    if(n>=6&&n%3===0&&rs.length===n/3&&rs[0]>=3&&rs[rs.length-1]<=14&&dConsec(rs)){
+      var ok3=true;for(k=0;k<rs.length;k++)if(m[rs[k]]!==3)ok3=false;
+      if(ok3)return {t:'airplane',r:rs[n-1],n:n};
+    }
+    for(var j=2;j<=6;j++){
+      for(var st=3;st+j-1<=14;st++){
+        var tr=[],good3=true;
+        for(k=0;k<j;k++){var rr=st+k;if((m[rr]||0)<3)good3=false;tr.push(rr);}
+        if(!good3)continue;
+        var extra4=false;for(k=0;k<j;k++)if((m[tr[k]]||0)>3)extra4=true;
+        if(extra4)continue;
+        var rest2=[],i2;
+        for(i2=0;i2<cs.length;i2++)if(tr.indexOf(cs[i2].r)<0)rest2.push(cs[i2]);
+        if(rest2.length===j)return {t:'airplane_single',r:tr[j-1],n:n};
+        if(rest2.length===2*j){
+          var rm2=dCounts(rest2),ks=[],okp=true;
+          for(k in rm2)ks.push(+k);
+          if(ks.length===j){for(i2=0;i2<ks.length;i2++)if(rm2[ks[i2]]!==2)okp=false;
+            if(okp)return {t:'airplane_pair',r:tr[j-1],n:n};}
+        }
+      }
+    }
+    return null;
+  }
+  function dBeats(a,b){
+    if(!a)return false;
+    if(!b)return true;
+    if(a.t==='rocket')return b.t!=='rocket';
+    if(b.t==='rocket')return false;
+    if(a.t==='bomb'&&b.t!=='bomb')return true;
+    if(b.t==='bomb'&&a.t!=='bomb')return false;
+    if(a.t!==b.t||a.n!==b.n)return false;
+    return a.r>b.r;
+  }
+  function dMoves(hand){
+    var m=dCounts(hand),by={},rs=[],out=[],seen={},i,j,k;
+    for(i=0;i<hand.length;i++){(by[hand[i].r]=by[hand[i].r]||[]).push(hand[i]);}
+    for(k in m)rs.push(+k);
+    rs.sort(function(a,b){return a-b;});
+    function add(cs){
+      if(!cs||!cs.length)return;
+      var co=dCombo(cs);if(!co)return;
+      var key=cs.map(function(c){return c.r+'_'+c.s;}).sort().join('|');
+      if(seen[key])return;seen[key]=1;out.push({cards:cs,combo:co});
+    }
+    for(i=0;i<rs.length;i++){
+      var r=rs[i];
+      add([by[r][0]]);
+      if(m[r]>=2)add(by[r].slice(0,2));
+      if(m[r]>=3)add(by[r].slice(0,3));
+      if(m[r]>=4)add(by[r].slice(0,4));
+    }
+    for(i=0;i<rs.length;i++){
+      var r3=rs[i];if(m[r3]<3)continue;
+      var t3=by[r3].slice(0,3);
+      for(j=0;j<rs.length;j++){
+        var o=rs[j];if(o===r3)continue;
+        add(t3.concat([by[o][0]]));
+        if(m[o]>=2)add(t3.concat(by[o].slice(0,2)));
+      }
+    }
+    for(var st=3;st<=14;st++)for(var len=5;st+len-1<=14;len++){
+      var cs1=[],ok1=true;
+      for(k=0;k<len;k++){if(!m[st+k]){ok1=false;break;}cs1.push(by[st+k][0]);}
+      if(ok1)add(cs1);
+    }
+    for(var st2=3;st2<=14;st2++)for(var len2=3;st2+len2-1<=14;len2++){
+      var cs2=[],ok2=true;
+      for(k=0;k<len2;k++){if((m[st2+k]||0)<2){ok2=false;break;}cs2=cs2.concat(by[st2+k].slice(0,2));}
+      if(ok2)add(cs2);
+    }
+    for(var st3=3;st3<=14;st3++)for(var j3=2;st3+j3-1<=14;j3++){
+      var tr=[],ok3=true;
+      for(k=0;k<j3;k++){if((m[st3+k]||0)<3){ok3=false;break;}tr.push(st3+k);}
+      if(!ok3)continue;
+      var base=[];for(k=0;k<tr.length;k++)base=base.concat(by[tr[k]].slice(0,3));
+      add(base);
+      var ex=[];
+      for(i=0;i<rs.length;i++){
+        if(tr.indexOf(rs[i])>=0)continue;
+        var take=Math.min(m[rs[i]],2);
+        for(j=0;j<take;j++)ex.push(by[rs[i]][j]);
+      }
+      ex.sort(function(a,b){return a.r-b.r;});
+      if(ex.length>=j3)add(base.concat(ex.slice(0,j3)));
+      var prs=[];
+      for(i=0;i<rs.length;i++){
+        if(tr.indexOf(rs[i])>=0||m[rs[i]]<2)continue;
+        prs.push(by[rs[i]].slice(0,2));
+      }
+      prs.sort(function(a,b){return a[0].r-b[0].r;});
+      if(prs.length>=j3){var pc=[];for(i=0;i<j3;i++)pc=pc.concat(prs[i]);add(base.concat(pc));}
+    }
+    for(i=0;i<rs.length;i++){
+      var r4=rs[i];if(m[r4]!==4)continue;
+      var b4=by[r4].slice(0,4),ex4=[];
+      for(j=0;j<rs.length;j++)if(rs[j]!==r4)ex4.push(by[rs[j]][0]);
+      ex4.sort(function(a,b){return a.r-b.r;});
+      if(ex4.length>=2)add(b4.concat(ex4.slice(0,2)));
+      var pr4=[];
+      for(j=0;j<rs.length;j++)if(rs[j]!==r4&&m[rs[j]]>=2)pr4.push(by[rs[j]].slice(0,2));
+      pr4.sort(function(a,b){return a[0].r-b[0].r;});
+      if(pr4.length>=2)add(b4.concat(pr4[0]).concat(pr4[1]));
+    }
+    if(m[16]&&m[17])add([by[16][0],by[17][0]]);
+    return out;
+  }
+  function dGroups(hand){
+    var m=dCounts(hand),g=0,val=0;
+    if(m[16]&&m[17]){g++;val+=20;m[16]--;m[17]--;}
+    function take(need,minLen){
+      for(;;){
+        var bs=0,bl=0,st,len,i,ok;
+        for(st=3;st<=14;st++){
+          for(len=12;len>=minLen;len--){
+            if(st+len-1>14)continue;
+            ok=true;
+            for(i=0;i<len;i++)if((m[st+i]||0)<need){ok=false;break;}
+            if(ok){bs=st;bl=len;break;}
+          }
+          if(bl)break;
+        }
+        if(!bl)break;
+        for(i=0;i<bl;i++)m[bs+i]-=need;
+        g++;val+=bl;
+      }
+    }
+    take(1,5);take(2,3);take(3,2);
+    for(var k in m){
+      var c=m[k]||0;
+      if(c>=4){g++;val+=4;c-=4;}
+      if(c>=3){g++;val+=3;c-=3;}
+      if(c>=2){g++;val+=2;c-=2;}
+      if(c>=1){g++;val+=1;}
+    }
+    return {g:g,v:val};
+  }
+  function dScore(hand,mv){
+    var rest=[],i;
+    for(i=0;i<hand.length;i++)if(mv.cards.indexOf(hand[i])<0)rest.push(hand[i]);
+    if(!rest.length)return 10000;
+    var d=dGroups(rest),avg=0;
+    for(i=0;i<mv.cards.length;i++)avg+=mv.cards[i].r;
+    avg/=mv.cards.length;
+    var sc=-d.g*100-avg*2+mv.cards.length*3-d.v;
+    if(mv.combo.t==='bomb')sc-=120;
+    if(mv.combo.t==='rocket')sc-=180;
+    return sc;
+  }
+  // ===== 超级难：记牌器 + 残局识别 + 残局求解 =====
+  function dFull(){var m={},r;for(r=3;r<=15;r++)m[r]=4;m[16]=1;m[17]=1;return m;}
+  function dInfer(seat,hands,seen){
+    var pool=dFull(),k;
+    for(k in seen)pool[k]=(pool[k]||0)-seen[k];
+    if(seat===1||seat===2){
+      hands[seat].forEach(function(c){pool[c.r]=(pool[c.r]||0)-1;});
+      hands[seat===1?2:1].forEach(function(c){pool[c.r]=(pool[c.r]||0)-1;});
+    }
+    for(k in pool)if(pool[k]<0)pool[k]=0;
+    return pool;
+  }
+  function dPhase(hands){
+    var total=hands[0].length+hands[1].length+hands[2].length;
+    var minimum=Math.min(hands[0].length,hands[1].length,hands[2].length);
+    if(minimum<=5||total<=15)return 'end';
+    if(total<=30)return 'mid';
+    return 'open';
+  }
+  function dPoolBeat(pool,co){
+    if(!co)return true;
+    if(co.t==='rocket')return false;
+    var have=function(x){return Math.max(0,pool[x]||0);},r;
+    if(have(16)&&have(17))return true;
+    for(r=3;r<=15;r++)if(have(r)>=4&&(co.t!=='bomb'||r>co.r))return true;
+    if(co.t==='bomb')return false;
+    var need=1;
+    if(co.t==='pair'||co.t==='triple_pair'||co.t==='pair_straight')need=2;
+    if(co.t==='triple'||co.t==='triple_single'||co.t==='airplane'||co.t==='airplane_single'||co.t==='airplane_pair')need=3;
+    if(co.t==='four_two_single'||co.t==='four_two_pair')need=4;
+    for(r=co.r+1;r<=17;r++)if(have(r)>=need)return true;
+    return false;
+  }
+  function dEndScore(hand,mv,oppPool,oppN){
+    var rest=[],i;
+    for(i=0;i<hand.length;i++)if(mv.cards.indexOf(hand[i])<0)rest.push(hand[i]);
+    if(!rest.length)return 100000;
+    var beaten=dPoolBeat(oppPool,mv.combo),sc=dScore(hand,mv);
+    if(!beaten)sc+=260;
+    else sc-=180;
+    if(rest.length<=2&&beaten)sc-=400;
+    if(mv.combo.t==='bomb'||mv.combo.t==='rocket'){
+      if(oppN<=3)sc+=320;
+      else sc-=40;
+    }
+    return sc;
+  }
+  function dAiChoose(seat,hands,last,ctx){
+    ctx=ctx||{};
+    var level=ctx.level||'hell',seen=ctx.seen||{};
+    var hand=hands[seat],all=dMoves(hand);
+    var cand=last?all.filter(function(x){return dBeats(x.combo,last.combo);}):all;
+    if(!cand.length)return null;
+    if(last&&last.owner!==0)return null;
+    var userN=hands[0].length;
+    if(level!=='super'){
+      var scored0=cand.map(function(mv){return {mv:mv,s:dScore(hand,mv)};});
+      scored0.sort(function(a,b){return b.s-a.s;});
+      var b0=scored0[0].mv;
+      if(!last&&userN<=4){
+        var top0=scored0.filter(function(x){return x.s>scored0[0].s-60;});
+        top0.sort(function(a,b){return b.mv.combo.r-a.mv.combo.r;});
+        b0=top0[0].mv;
+      }
+      if(userN===1){
+        var sg0=scored0.filter(function(x){return x.mv.combo.t==='single'||x.mv.combo.t==='bomb'||x.mv.combo.t==='rocket';});
+        if(sg0.length){sg0.sort(function(a,b){return b.mv.combo.r-a.mv.combo.r;});b0=sg0[0].mv;}
+      }
+      if(b0.combo.t==='bomb'||b0.combo.t==='rocket'){
+        var alt0=scored0.filter(function(x){return x.mv.combo.t!=='bomb'&&x.mv.combo.t!=='rocket';});
+        if(alt0.length&&userN>5)b0=alt0[0].mv;
+      }
+      return b0;
+    }
+    var phase=dPhase(hands);
+    var oppSeat=(seat===0)?(hands[1].length<=hands[2].length?1:2):0;
+    var oppPool=dInfer(seat,hands,seen),oppN=hands[oppSeat].length;
+    var scored=cand.map(function(mv){
+      var s=(phase==='end'||oppN<=6)?dEndScore(hand,mv,oppPool,oppN):dScore(hand,mv);
+      return {mv:mv,s:s};
+    });
+    scored.sort(function(a,b){return b.s-a.s;});
+    var best=scored[0].mv;
+    if(oppN<=2){
+      var force=scored.filter(function(x){
+        var t=x.mv.combo.t;
+        return t==='single'||t==='pair'||t==='bomb'||t==='rocket';
+      });
+      if(force.length){
+        force.sort(function(a,b){return b.mv.combo.r-a.mv.combo.r;});
+        best=force[0].mv;
+      }
+    }
+    return best;
+  }
+
+  var DDZ_ENGINE={deck:dDeck,shuffle:dShuffle,combo:dCombo,beats:dBeats,moves:dMoves,groups:dGroups,score:dScore,ai:dAiChoose,full:dFull,infer:dInfer,phase:dPhase,poolBeat:dPoolBeat,endScore:dEndScore};
+  // ===== DDZ_ENGINE_END =====
+
+  var DNAME={11:'J',12:'Q',13:'K',14:'A',15:'2',16:'小王',17:'大王'};
+  var DSUIT=['♠','♥','♣','♦'];
+  function dLabel(c){return (c.r>=11?DNAME[c.r]:String(c.r))+(c.r>=16?'':DSUIT[c.s]);}
+  function dIsRed(c){return c.s===1||c.s===3||c.r>=16;}
+  var dhand=[[],[],[]],dturn=0,dlast=null,dpasses=0,dbottom=[],dsel={},dover=false;
+  var dLevel='super',dSeen={};
+  var dbox=document.getElementById('gateDdz'),dst=document.getElementById('ddzStatus');
+  var dhandEl=document.getElementById('ddzHand'),dlastEl=document.getElementById('ddzLast');
+  var dlEl=document.getElementById('ddzLeftCount'),drEl=document.getElementById('ddzRightCount');
+  var dbEl=document.getElementById('ddzBottom');
+  function dSet(t,color){dst.textContent=t;dst.style.color=color||'var(--accent)';}
+  function dBacks(n){
+    var s='',i,lim=Math.min(n,14);
+    for(i=0;i<lim;i++)s+='<span class="ddz-back">🂠</span>';
+    return s+(n>lim?' <b>×'+n+'</b>':'');
+  }
+  function dRender(){
+    dhandEl.innerHTML=dhand[0].map(function(c,i){
+      return '<button type="button" class="ddz-card'+(dsel[i]?' sel':'')+(dIsRed(c)?' red':'')+'" data-i="'+i+'">'+dLabel(c)+'</button>';
+    }).join('');
+    dlEl.innerHTML=dBacks(dhand[1].length);
+    drEl.innerHTML=dBacks(dhand[2].length);
+    dlastEl.textContent=dlast?dlast.cards.map(dLabel).join(' '):'—';
+    dbEl.textContent=dbottom.map(dLabel).join('  ');
+  }
+  function dDeal(){
+    var deck=dShuffle(dDeck());
+    dhand=[deck.slice(0,17),deck.slice(17,34),deck.slice(34,51)];
+    dbottom=deck.slice(51);
+    dhand[0]=dhand[0].concat(dbottom);
+    dhand.forEach(function(h){h.sort(function(a,b){return b.r-a.r;});});
+    dturn=0;dlast=null;dpasses=0;dsel={};dover=false;dSeen={};
+    dSet(dLevel==='super'?'超级难 · 你是地主20张，双猫农民记牌+残局求解':'地狱难度 · 你是地主20张，双猫农民记牌协同');
+    dLevelBtn();dRender();dBegin();
+  }
+  function dLevelBtn(){
+    var b=document.getElementById('ddzLevel');
+    b.textContent=dLevel==='super'?'超级难（残局AI）':'地狱难度';
+    b.className='gate-btn level '+(dLevel==='super'?'super':'hell');
+  }
+  function dBegin(){
+    if(dover)return;
+    if(dturn===0){
+      var ph=dPhase(dhand);
+      dSet((dlast?'轮到你出牌（可不出）':'轮到你先出牌')+(ph==='end'?' · ⚠️ 残局，喵喵已锁定牌路':''));
+      dRender();return;
+    }
+    dSet('喵喵思考中…','var(--muted)');dRender();
+    setTimeout(function(){
+      if(dover)return;
+      var mv=dAiChoose(dturn,dhand,dlast,{level:dLevel,seen:dSeen});
+      if(mv)dPlay(dturn,mv.cards);
+      else dPass(dturn);
+    },430);
+  }
+  function dNext(){if(dover)return;dturn=(dturn+1)%3;dBegin();}
+  function dPlay(seat,cards){
+    var keep={},i;
+    for(i=0;i<cards.length;i++)keep[cards[i].r+'_'+cards[i].s]=1;
+    dhand[seat]=dhand[seat].filter(function(c){return !keep[c.r+'_'+c.s];});
+    cards.forEach(function(c){dSeen[c.r]=(dSeen[c.r]||0)+1;});
+    dsel={};
+    dlast={owner:seat,cards:cards,combo:dCombo(cards)};dpasses=0;
+    if(!dhand[seat].length){
+      dover=true;
+      if(seat===0){
+        dSet('🎉 你赢了！正在进入看板…','var(--down)');
+        try{sessionStorage.setItem(KEY,'1');}catch(e){}
+        setTimeout(function(){dbox.classList.add('hide');unlock();},900);
+      }else{
+        dSet('🐱 喵喵农民先走完了，再来一局？','var(--red)');
+      }
+      dRender();return;
+    }
+    dRender();dNext();
+  }
+  function dPass(seat){
+    var owner=dlast?dlast.owner:seat,lead=false;
+    dpasses++;
+    if(dpasses>=2){dlast=null;dpasses=0;lead=true;}
+    dsel={};dRender();
+    if(lead){dturn=owner;dBegin();}else{dNext();}
+  }
+  dhandEl.addEventListener('click',function(e){
+    if(dover||dturn!==0)return;
+    var b=e.target.closest?e.target.closest('.ddz-card'):null;
+    if(!b)return;
+    var i=+b.getAttribute('data-i');
+    if(dsel[i])delete dsel[i];else dsel[i]=1;
+    dRender();
+  });
+  document.getElementById('ddzPlay').addEventListener('click',function(){
+    if(dover||dturn!==0)return;
+    var idx=[],k;for(k in dsel)idx.push(+k);
+    idx.sort(function(a,b){return a-b;});
+    var cards=idx.map(function(i){return dhand[0][i];});
+    var co=dCombo(cards);
+    if(!co){dSet('这组牌不成牌型，重新选，喵~','var(--red)');return;}
+    if(!dBeats(co,dlast&&dlast.combo)){dSet('压不过上家，换一组或点「不出」，喵~','var(--red)');return;}
+    dPlay(0,cards);
+  });
+  document.getElementById('ddzPass').addEventListener('click',function(){
+    if(dover||dturn!==0||!dlast||dlast.owner===0)return;
+    dSet('你选择不出','var(--muted)');dPass(0);
+  });
+  document.getElementById('ddzHint').addEventListener('click',function(){
+    if(dover||dturn!==0)return;
+    var all=dMoves(dhand[0]);
+    var cand=dlast?all.filter(function(x){return dBeats(x.combo,dlast.combo);}):all;
+    if(!cand.length){dSet('没有能压过的牌，点「不出」吧','var(--red)');return;}
+    cand.sort(function(a,b){return dScore(dhand[0],a)-dScore(dhand[0],b);});
+    dsel={};
+    cand[0].cards.forEach(function(c){dhand[0].forEach(function(h,i){if(h.r===c.r&&h.s===c.s)dsel[i]=1;});});
+    dSet('已为你选好一组牌，点「出牌」确认');dRender();
+  });
+  document.getElementById('ddzRestart').addEventListener('click',dDeal);
+  document.getElementById('ddzLevel').addEventListener('click',function(){
+    dLevel=dLevel==='super'?'hell':'super';dDeal();
+  });
+  document.getElementById('ddzBack').addEventListener('click',function(){
+    dbox.classList.add('hide');play.classList.remove('hide');
+  });
+  document.getElementById('gateUpgrade').addEventListener('click',function(){
+    play.classList.add('hide');quiz.classList.add('hide');
+    dbox.classList.remove('hide');dDeal();
+  });
+  reset();lock();
+})();
+
+</script>
+
+<script>
+(function(){{
+  try{{
+    if(sessionStorage.getItem('meow_board_gomoku_passed')!=='1') return;
+  }}catch(e){{ return; }}
+  var tick=30000;
+  var timer=setInterval(function(){{
+    if(document.hidden) return;
+    var u=location.pathname+'?t='+Date.now();
+    location.replace(u);
+  }}, tick);
+}})();
+</script>
+</body>
+</html>
