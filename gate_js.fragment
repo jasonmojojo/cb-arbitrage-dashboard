@@ -1,0 +1,564 @@
+(function(){
+  var KEY='meow_board_gomoku_passed';
+  var N=15, CELL=24, PAD=18, SZ=372;
+  var HUMAN=1, AI=2, EMPTY=0;
+  var board=[], over=false, thinking=false;
+  var mask=document.getElementById('gate');
+  var statusEl=document.getElementById('gateStatus');
+  var canvas=document.getElementById('gateBoard');
+  var ctx=canvas.getContext('2d');
+  function setStatus(t,color){statusEl.textContent=t;statusEl.style.color=color||'var(--accent)';}
+  function lock(){mask.classList.remove('hide');document.body.classList.add('gate-locked');}
+  function unlock(){mask.classList.add('hide');document.body.classList.remove('gate-locked');}
+  try{ if(sessionStorage.getItem(KEY)==='1'){ unlock(); return; } }catch(e){}
+
+  function pos(i){return PAD+i*CELL;}
+  function inb(x,y){return x>=0&&y>=0&&x<N&&y<N;}
+  function reset(){
+    board=[]; for(var y=0;y<N;y++){board.push(new Array(N).fill(EMPTY));}
+    over=false;thinking=false;draw();setStatus('轮到你落子');
+  }
+  function draw(){
+    ctx.fillStyle='#f2d9a7';ctx.fillRect(0,0,SZ,SZ);
+    ctx.strokeStyle='#9c7b45';ctx.lineWidth=1;
+    for(var i=0;i<N;i++){
+      ctx.beginPath();ctx.moveTo(pos(0),pos(i));ctx.lineTo(pos(N-1),pos(i));ctx.stroke();
+      ctx.beginPath();ctx.moveTo(pos(i),pos(0));ctx.lineTo(pos(i),pos(N-1));ctx.stroke();
+    }
+    ctx.fillStyle='#9c7b45';
+    [[3,3],[3,11],[11,3],[11,11],[7,7]].forEach(function(p){
+      ctx.beginPath();ctx.arc(pos(p[0]),pos(p[1]),3,0,Math.PI*2);ctx.fill();
+    });
+    for(var y=0;y<N;y++)for(var x=0;x<N;x++)if(board[y][x]!==EMPTY)drawStone(x,y,board[y][x]);
+  }
+  function drawStone(x,y,who){
+    var cx=pos(x),cy=pos(y),r=CELL*0.42;
+    ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
+    ctx.fillStyle=who===HUMAN?'#26292e':'#ffffff';ctx.fill();
+    ctx.strokeStyle=who===HUMAN?'#111':'#b9b9b9';ctx.lineWidth=1;ctx.stroke();
+    ctx.beginPath();ctx.arc(cx-r*0.28,cy-r*0.28,r*0.22,0,Math.PI*2);
+    ctx.fillStyle=who===HUMAN?'rgba(255,255,255,.22)':'rgba(255,255,255,.95)';ctx.fill();
+  }
+  function checkWin(x,y,who){
+    var dirs=[[1,0],[0,1],[1,1],[1,-1]];
+    for(var d=0;d<4;d++){
+      var dx=dirs[d][0],dy=dirs[d][1],cnt=1;
+      for(var s=1;s<5;s++){var nx=x+dx*s,ny=y+dy*s;if(inb(nx,ny)&&board[ny][nx]===who)cnt++;else break;}
+      for(var s=1;s<5;s++){var nx=x-dx*s,ny=y-dy*s;if(inb(nx,ny)&&board[ny][nx]===who)cnt++;else break;}
+      if(cnt>=5)return true;
+    }
+    return false;
+  }
+  function evalPoint(x,y,who){
+    var total=0,dirs=[[1,0],[0,1],[1,1],[1,-1]];
+    for(var d=0;d<4;d++){
+      var dx=dirs[d][0],dy=dirs[d][1],cnt=1,openA=0,openB=0;
+      for(var s=1;s<=4;s++){
+        var nx=x+dx*s,ny=y+dy*s;
+        if(inb(nx,ny)&&board[ny][nx]===who)cnt++;
+        else{if(inb(nx,ny)&&board[ny][nx]===EMPTY)openA=1;break;}
+      }
+      for(var s=1;s<=4;s++){
+        var nx=x-dx*s,ny=y-dy*s;
+        if(inb(nx,ny)&&board[ny][nx]===who)cnt++;
+        else{if(inb(nx,ny)&&board[ny][nx]===EMPTY)openB=1;break;}
+      }
+      if(cnt>=5)return 1000000;
+      if(cnt===4)total+=(openA&&openB)?100000:10000;
+      else if(cnt===3)total+=(openA&&openB)?5000:500;
+      else if(cnt===2)total+=(openA&&openB)?300:30;
+      else total+=5;
+    }
+    return total;
+  }
+  function aiChoose(){
+    var x,y,best=null,bestScore=-1,defW=0.8;
+    for(y=0;y<N;y++)for(x=0;x<N;x++){
+      if(board[y][x]!==EMPTY)continue;
+      if(evalPoint(x,y,AI)>=1000000)return {x:x,y:y};
+    }
+    for(y=0;y<N;y++)for(x=0;x<N;x++){
+      if(board[y][x]!==EMPTY)continue;
+      var sc=evalPoint(x,y,AI)+defW*evalPoint(x,y,HUMAN)+Math.random()*12;
+      if(sc>bestScore){bestScore=sc;best={x:x,y:y};}
+    }
+    return best;
+  }
+  function isFull(){for(var y=0;y<N;y++)for(var x=0;x<N;x++)if(board[y][x]===EMPTY)return false;return true;}
+  function finish(result){
+    over=true;
+    if(result==='win'){
+      setStatus('🎉 你赢了！正在进入看板…','var(--down)');
+      try{sessionStorage.setItem(KEY,'1');}catch(e){}
+      setTimeout(unlock,850);
+    }else if(result==='lose'){setStatus('🐱 喵喵赢了，再来一局？','var(--red)');}
+    else{setStatus('平局，再来一局？','var(--muted)');}
+  }
+  canvas.addEventListener('click',function(e){
+    if(over||thinking)return;
+    var r=canvas.getBoundingClientRect();
+    var px=(e.clientX-r.left)*(SZ/r.width),py=(e.clientY-r.top)*(SZ/r.height);
+    var x=Math.round((px-PAD)/CELL),y=Math.round((py-PAD)/CELL);
+    if(!inb(x,y)||board[y][x]!==EMPTY)return;
+    if(Math.abs(px-pos(x))>CELL/2||Math.abs(py-pos(y))>CELL/2)return;
+    board[y][x]=HUMAN;draw();
+    if(checkWin(x,y,HUMAN)){finish('win');return;}
+    if(isFull()){finish('draw');return;}
+    thinking=true;setStatus('喵喵思考中…','var(--muted)');
+    setTimeout(function(){
+      var m=aiChoose();
+      if(m){board[m.y][m.x]=AI;draw();
+        if(checkWin(m.x,m.y,AI)){thinking=false;finish('lose');return;}
+      }
+      if(isFull()){thinking=false;finish('draw');return;}
+      thinking=false;setStatus('轮到你落子');
+    },260);
+  });
+  document.getElementById('gateRestart').addEventListener('click',reset);
+  var play=document.getElementById('gatePlay'), quiz=document.getElementById('gateQuiz');
+  var quizForm=document.getElementById('gateQuizForm'), quizInput=document.getElementById('gateQuizInput');
+  var quizMsg=document.getElementById('gateQuizMsg');
+  document.getElementById('gateGiveUp').addEventListener('click',function(){
+    play.classList.add('hide');quiz.classList.remove('hide');quizMsg.textContent='';quizInput.focus();
+  });
+  document.getElementById('gateBack').addEventListener('click',function(){
+    quiz.classList.add('hide');play.classList.remove('hide');
+  });
+  quizForm.addEventListener('submit',function(e){
+    e.preventDefault();
+    var v=(quizInput.value||'').replace(/\s+/g,'');
+    if(v==='喵喵酱'){
+      try{sessionStorage.setItem(KEY,'1');}catch(e){}
+      quizMsg.style.color='var(--down)';quizMsg.textContent='回答正确，欢迎回来，喵~';
+      setTimeout(unlock,600);
+    }else{
+      quizMsg.style.color='var(--red)';quizMsg.textContent='答案不对哦，再想想喵~';
+      quizInput.select();
+    }
+  });
+  // ===== 斗地主 · 地狱难度（你是地主，两名喵喵农民记牌协同） =====
+  // ===== DDZ_ENGINE_START =====
+  function dCounts(cs){var m={};for(var i=0;i<cs.length;i++)m[cs[i].r]=(m[cs[i].r]||0)+1;return m;}
+  function dConsec(rs){for(var i=1;i<rs.length;i++)if(rs[i]!==rs[i-1]+1)return false;return true;}
+  function dDeck(){
+    var d=[],r,s;
+    for(r=3;r<=15;r++)for(s=0;s<4;s++)d.push({r:r,s:s});
+    d.push({r:16,s:0});d.push({r:17,s:0});
+    return d;
+  }
+  function dShuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function dCombo(cs){
+    if(!cs||!cs.length)return null;
+    var m=dCounts(cs),rs=[],k;
+    for(k in m)rs.push(+k);
+    rs.sort(function(a,b){return a-b;});
+    var n=cs.length;
+    if(n===1)return {t:'single',r:rs[0],n:1};
+    if(n===2&&rs.length===1)return {t:'pair',r:rs[0],n:2};
+    if(n===3&&rs.length===1)return {t:'triple',r:rs[0],n:3};
+    if(n===4&&rs.length===1)return {t:'bomb',r:rs[0],n:4};
+    if(n===2&&rs[0]===16&&rs[1]===17)return {t:'rocket',r:17,n:2};
+    if(n===4&&rs.length===2&&(m[rs[0]]===3||m[rs[1]]===3)){
+      return {t:'triple_single',r:m[rs[0]]===3?rs[0]:rs[1],n:4};
+    }
+    if(n===5&&rs.length===2){
+      var t3=(m[rs[0]]===3)?rs[0]:((m[rs[1]]===3)?rs[1]:0);
+      var p2=(m[rs[0]]===2)?rs[0]:((m[rs[1]]===2)?rs[1]:0);
+      if(t3&&p2&&t3!==p2)return {t:'triple_pair',r:t3,n:5};
+    }
+    if(n===6||n===8){
+      var fr=0;
+      for(k=0;k<rs.length;k++)if(m[rs[k]]===4)fr=rs[k];
+      if(fr){
+        var rest=[],i;
+        for(i=0;i<cs.length;i++)if(cs[i].r!==fr)rest.push(cs[i]);
+        if(n===6&&rest.length===2)return {t:'four_two_single',r:fr,n:6};
+        if(n===8){
+          var rm=dCounts(rest),keys=[],good=true;
+          for(k in rm)keys.push(+k);
+          if(keys.length===2){for(i=0;i<keys.length;i++)if(rm[keys[i]]!==2)good=false;
+            if(good)return {t:'four_two_pair',r:fr,n:8};}
+        }
+      }
+    }
+    if(n>=5&&rs.length===n&&rs[0]>=3&&rs[n-1]<=14&&dConsec(rs))return {t:'straight',r:rs[n-1],n:n};
+    if(n>=6&&n%2===0&&rs.length===n/2&&rs[0]>=3&&rs[rs.length-1]<=14&&dConsec(rs)){
+      var ok=true;for(k=0;k<rs.length;k++)if(m[rs[k]]!==2)ok=false;
+      if(ok)return {t:'pair_straight',r:rs[n-1],n:n};
+    }
+    if(n>=6&&n%3===0&&rs.length===n/3&&rs[0]>=3&&rs[rs.length-1]<=14&&dConsec(rs)){
+      var ok3=true;for(k=0;k<rs.length;k++)if(m[rs[k]]!==3)ok3=false;
+      if(ok3)return {t:'airplane',r:rs[n-1],n:n};
+    }
+    for(var j=2;j<=6;j++){
+      for(var st=3;st+j-1<=14;st++){
+        var tr=[],good3=true;
+        for(k=0;k<j;k++){var rr=st+k;if((m[rr]||0)<3)good3=false;tr.push(rr);}
+        if(!good3)continue;
+        var extra4=false;for(k=0;k<j;k++)if((m[tr[k]]||0)>3)extra4=true;
+        if(extra4)continue;
+        var rest2=[],i2;
+        for(i2=0;i2<cs.length;i2++)if(tr.indexOf(cs[i2].r)<0)rest2.push(cs[i2]);
+        if(rest2.length===j)return {t:'airplane_single',r:tr[j-1],n:n};
+        if(rest2.length===2*j){
+          var rm2=dCounts(rest2),ks=[],okp=true;
+          for(k in rm2)ks.push(+k);
+          if(ks.length===j){for(i2=0;i2<ks.length;i2++)if(rm2[ks[i2]]!==2)okp=false;
+            if(okp)return {t:'airplane_pair',r:tr[j-1],n:n};}
+        }
+      }
+    }
+    return null;
+  }
+  function dBeats(a,b){
+    if(!a)return false;
+    if(!b)return true;
+    if(a.t==='rocket')return b.t!=='rocket';
+    if(b.t==='rocket')return false;
+    if(a.t==='bomb'&&b.t!=='bomb')return true;
+    if(b.t==='bomb'&&a.t!=='bomb')return false;
+    if(a.t!==b.t||a.n!==b.n)return false;
+    return a.r>b.r;
+  }
+  function dMoves(hand){
+    var m=dCounts(hand),by={},rs=[],out=[],seen={},i,j,k;
+    for(i=0;i<hand.length;i++){(by[hand[i].r]=by[hand[i].r]||[]).push(hand[i]);}
+    for(k in m)rs.push(+k);
+    rs.sort(function(a,b){return a-b;});
+    function add(cs){
+      if(!cs||!cs.length)return;
+      var co=dCombo(cs);if(!co)return;
+      var key=cs.map(function(c){return c.r+'_'+c.s;}).sort().join('|');
+      if(seen[key])return;seen[key]=1;out.push({cards:cs,combo:co});
+    }
+    for(i=0;i<rs.length;i++){
+      var r=rs[i];
+      add([by[r][0]]);
+      if(m[r]>=2)add(by[r].slice(0,2));
+      if(m[r]>=3)add(by[r].slice(0,3));
+      if(m[r]>=4)add(by[r].slice(0,4));
+    }
+    for(i=0;i<rs.length;i++){
+      var r3=rs[i];if(m[r3]<3)continue;
+      var t3=by[r3].slice(0,3);
+      for(j=0;j<rs.length;j++){
+        var o=rs[j];if(o===r3)continue;
+        add(t3.concat([by[o][0]]));
+        if(m[o]>=2)add(t3.concat(by[o].slice(0,2)));
+      }
+    }
+    for(var st=3;st<=14;st++)for(var len=5;st+len-1<=14;len++){
+      var cs1=[],ok1=true;
+      for(k=0;k<len;k++){if(!m[st+k]){ok1=false;break;}cs1.push(by[st+k][0]);}
+      if(ok1)add(cs1);
+    }
+    for(var st2=3;st2<=14;st2++)for(var len2=3;st2+len2-1<=14;len2++){
+      var cs2=[],ok2=true;
+      for(k=0;k<len2;k++){if((m[st2+k]||0)<2){ok2=false;break;}cs2=cs2.concat(by[st2+k].slice(0,2));}
+      if(ok2)add(cs2);
+    }
+    for(var st3=3;st3<=14;st3++)for(var j3=2;st3+j3-1<=14;j3++){
+      var tr=[],ok3=true;
+      for(k=0;k<j3;k++){if((m[st3+k]||0)<3){ok3=false;break;}tr.push(st3+k);}
+      if(!ok3)continue;
+      var base=[];for(k=0;k<tr.length;k++)base=base.concat(by[tr[k]].slice(0,3));
+      add(base);
+      var ex=[];
+      for(i=0;i<rs.length;i++){
+        if(tr.indexOf(rs[i])>=0)continue;
+        var take=Math.min(m[rs[i]],2);
+        for(j=0;j<take;j++)ex.push(by[rs[i]][j]);
+      }
+      ex.sort(function(a,b){return a.r-b.r;});
+      if(ex.length>=j3)add(base.concat(ex.slice(0,j3)));
+      var prs=[];
+      for(i=0;i<rs.length;i++){
+        if(tr.indexOf(rs[i])>=0||m[rs[i]]<2)continue;
+        prs.push(by[rs[i]].slice(0,2));
+      }
+      prs.sort(function(a,b){return a[0].r-b[0].r;});
+      if(prs.length>=j3){var pc=[];for(i=0;i<j3;i++)pc=pc.concat(prs[i]);add(base.concat(pc));}
+    }
+    for(i=0;i<rs.length;i++){
+      var r4=rs[i];if(m[r4]!==4)continue;
+      var b4=by[r4].slice(0,4),ex4=[];
+      for(j=0;j<rs.length;j++)if(rs[j]!==r4)ex4.push(by[rs[j]][0]);
+      ex4.sort(function(a,b){return a.r-b.r;});
+      if(ex4.length>=2)add(b4.concat(ex4.slice(0,2)));
+      var pr4=[];
+      for(j=0;j<rs.length;j++)if(rs[j]!==r4&&m[rs[j]]>=2)pr4.push(by[rs[j]].slice(0,2));
+      pr4.sort(function(a,b){return a[0].r-b[0].r;});
+      if(pr4.length>=2)add(b4.concat(pr4[0]).concat(pr4[1]));
+    }
+    if(m[16]&&m[17])add([by[16][0],by[17][0]]);
+    return out;
+  }
+  function dGroups(hand){
+    var m=dCounts(hand),g=0,val=0;
+    if(m[16]&&m[17]){g++;val+=20;m[16]--;m[17]--;}
+    function take(need,minLen){
+      for(;;){
+        var bs=0,bl=0,st,len,i,ok;
+        for(st=3;st<=14;st++){
+          for(len=12;len>=minLen;len--){
+            if(st+len-1>14)continue;
+            ok=true;
+            for(i=0;i<len;i++)if((m[st+i]||0)<need){ok=false;break;}
+            if(ok){bs=st;bl=len;break;}
+          }
+          if(bl)break;
+        }
+        if(!bl)break;
+        for(i=0;i<bl;i++)m[bs+i]-=need;
+        g++;val+=bl;
+      }
+    }
+    take(1,5);take(2,3);take(3,2);
+    for(var k in m){
+      var c=m[k]||0;
+      if(c>=4){g++;val+=4;c-=4;}
+      if(c>=3){g++;val+=3;c-=3;}
+      if(c>=2){g++;val+=2;c-=2;}
+      if(c>=1){g++;val+=1;}
+    }
+    return {g:g,v:val};
+  }
+  function dScore(hand,mv){
+    var rest=[],i;
+    for(i=0;i<hand.length;i++)if(mv.cards.indexOf(hand[i])<0)rest.push(hand[i]);
+    if(!rest.length)return 10000;
+    var d=dGroups(rest),avg=0;
+    for(i=0;i<mv.cards.length;i++)avg+=mv.cards[i].r;
+    avg/=mv.cards.length;
+    var sc=-d.g*100-avg*2+mv.cards.length*3-d.v;
+    if(mv.combo.t==='bomb')sc-=120;
+    if(mv.combo.t==='rocket')sc-=180;
+    return sc;
+  }
+  // ===== 超级难：记牌器 + 残局识别 + 残局求解 =====
+  function dFull(){var m={},r;for(r=3;r<=15;r++)m[r]=4;m[16]=1;m[17]=1;return m;}
+  function dInfer(seat,hands,seen){
+    var pool=dFull(),k;
+    for(k in seen)pool[k]=(pool[k]||0)-seen[k];
+    if(seat===1||seat===2){
+      hands[seat].forEach(function(c){pool[c.r]=(pool[c.r]||0)-1;});
+      hands[seat===1?2:1].forEach(function(c){pool[c.r]=(pool[c.r]||0)-1;});
+    }
+    for(k in pool)if(pool[k]<0)pool[k]=0;
+    return pool;
+  }
+  function dPhase(hands){
+    var total=hands[0].length+hands[1].length+hands[2].length;
+    var minimum=Math.min(hands[0].length,hands[1].length,hands[2].length);
+    if(minimum<=5||total<=15)return 'end';
+    if(total<=30)return 'mid';
+    return 'open';
+  }
+  function dPoolBeat(pool,co){
+    if(!co)return true;
+    if(co.t==='rocket')return false;
+    var have=function(x){return Math.max(0,pool[x]||0);},r;
+    if(have(16)&&have(17))return true;
+    for(r=3;r<=15;r++)if(have(r)>=4&&(co.t!=='bomb'||r>co.r))return true;
+    if(co.t==='bomb')return false;
+    var need=1;
+    if(co.t==='pair'||co.t==='triple_pair'||co.t==='pair_straight')need=2;
+    if(co.t==='triple'||co.t==='triple_single'||co.t==='airplane'||co.t==='airplane_single'||co.t==='airplane_pair')need=3;
+    if(co.t==='four_two_single'||co.t==='four_two_pair')need=4;
+    for(r=co.r+1;r<=17;r++)if(have(r)>=need)return true;
+    return false;
+  }
+  function dEndScore(hand,mv,oppPool,oppN){
+    var rest=[],i;
+    for(i=0;i<hand.length;i++)if(mv.cards.indexOf(hand[i])<0)rest.push(hand[i]);
+    if(!rest.length)return 100000;
+    var beaten=dPoolBeat(oppPool,mv.combo),sc=dScore(hand,mv);
+    if(!beaten)sc+=260;
+    else sc-=180;
+    if(rest.length<=2&&beaten)sc-=400;
+    if(mv.combo.t==='bomb'||mv.combo.t==='rocket'){
+      if(oppN<=3)sc+=320;
+      else sc-=40;
+    }
+    return sc;
+  }
+  function dAiChoose(seat,hands,last,ctx){
+    ctx=ctx||{};
+    var level=ctx.level||'hell',seen=ctx.seen||{};
+    var hand=hands[seat],all=dMoves(hand);
+    var cand=last?all.filter(function(x){return dBeats(x.combo,last.combo);}):all;
+    if(!cand.length)return null;
+    if(last&&last.owner!==0)return null;
+    var userN=hands[0].length;
+    if(level!=='super'){
+      var scored0=cand.map(function(mv){return {mv:mv,s:dScore(hand,mv)};});
+      scored0.sort(function(a,b){return b.s-a.s;});
+      var b0=scored0[0].mv;
+      if(!last&&userN<=4){
+        var top0=scored0.filter(function(x){return x.s>scored0[0].s-60;});
+        top0.sort(function(a,b){return b.mv.combo.r-a.mv.combo.r;});
+        b0=top0[0].mv;
+      }
+      if(userN===1){
+        var sg0=scored0.filter(function(x){return x.mv.combo.t==='single'||x.mv.combo.t==='bomb'||x.mv.combo.t==='rocket';});
+        if(sg0.length){sg0.sort(function(a,b){return b.mv.combo.r-a.mv.combo.r;});b0=sg0[0].mv;}
+      }
+      if(b0.combo.t==='bomb'||b0.combo.t==='rocket'){
+        var alt0=scored0.filter(function(x){return x.mv.combo.t!=='bomb'&&x.mv.combo.t!=='rocket';});
+        if(alt0.length&&userN>5)b0=alt0[0].mv;
+      }
+      return b0;
+    }
+    var phase=dPhase(hands);
+    var oppSeat=(seat===0)?(hands[1].length<=hands[2].length?1:2):0;
+    var oppPool=dInfer(seat,hands,seen),oppN=hands[oppSeat].length;
+    var scored=cand.map(function(mv){
+      var s=(phase==='end'||oppN<=6)?dEndScore(hand,mv,oppPool,oppN):dScore(hand,mv);
+      return {mv:mv,s:s};
+    });
+    scored.sort(function(a,b){return b.s-a.s;});
+    var best=scored[0].mv;
+    if(oppN<=2){
+      var force=scored.filter(function(x){
+        var t=x.mv.combo.t;
+        return t==='single'||t==='pair'||t==='bomb'||t==='rocket';
+      });
+      if(force.length){
+        force.sort(function(a,b){return b.mv.combo.r-a.mv.combo.r;});
+        best=force[0].mv;
+      }
+    }
+    return best;
+  }
+
+  var DDZ_ENGINE={deck:dDeck,shuffle:dShuffle,combo:dCombo,beats:dBeats,moves:dMoves,groups:dGroups,score:dScore,ai:dAiChoose,full:dFull,infer:dInfer,phase:dPhase,poolBeat:dPoolBeat,endScore:dEndScore};
+  // ===== DDZ_ENGINE_END =====
+
+  var DNAME={11:'J',12:'Q',13:'K',14:'A',15:'2',16:'小王',17:'大王'};
+  var DSUIT=['♠','♥','♣','♦'];
+  function dLabel(c){return (c.r>=11?DNAME[c.r]:String(c.r))+(c.r>=16?'':DSUIT[c.s]);}
+  function dIsRed(c){return c.s===1||c.s===3||c.r>=16;}
+  var dhand=[[],[],[]],dturn=0,dlast=null,dpasses=0,dbottom=[],dsel={},dover=false;
+  var dLevel='super',dSeen={};
+  var dbox=document.getElementById('gateDdz'),dst=document.getElementById('ddzStatus');
+  var dhandEl=document.getElementById('ddzHand'),dlastEl=document.getElementById('ddzLast');
+  var dlEl=document.getElementById('ddzLeftCount'),drEl=document.getElementById('ddzRightCount');
+  var dbEl=document.getElementById('ddzBottom');
+  function dSet(t,color){dst.textContent=t;dst.style.color=color||'var(--accent)';}
+  function dBacks(n){
+    var s='',i,lim=Math.min(n,14);
+    for(i=0;i<lim;i++)s+='<span class="ddz-back">🂠</span>';
+    return s+(n>lim?' <b>×'+n+'</b>':'');
+  }
+  function dRender(){
+    dhandEl.innerHTML=dhand[0].map(function(c,i){
+      return '<button type="button" class="ddz-card'+(dsel[i]?' sel':'')+(dIsRed(c)?' red':'')+'" data-i="'+i+'">'+dLabel(c)+'</button>';
+    }).join('');
+    dlEl.innerHTML=dBacks(dhand[1].length);
+    drEl.innerHTML=dBacks(dhand[2].length);
+    dlastEl.textContent=dlast?dlast.cards.map(dLabel).join(' '):'—';
+    dbEl.textContent=dbottom.map(dLabel).join('  ');
+  }
+  function dDeal(){
+    var deck=dShuffle(dDeck());
+    dhand=[deck.slice(0,17),deck.slice(17,34),deck.slice(34,51)];
+    dbottom=deck.slice(51);
+    dhand[0]=dhand[0].concat(dbottom);
+    dhand.forEach(function(h){h.sort(function(a,b){return b.r-a.r;});});
+    dturn=0;dlast=null;dpasses=0;dsel={};dover=false;dSeen={};
+    dSet(dLevel==='super'?'超级难 · 你是地主20张，双猫农民记牌+残局求解':'地狱难度 · 你是地主20张，双猫农民记牌协同');
+    dLevelBtn();dRender();dBegin();
+  }
+  function dLevelBtn(){
+    var b=document.getElementById('ddzLevel');
+    b.textContent=dLevel==='super'?'超级难（残局AI）':'地狱难度';
+    b.className='gate-btn level '+(dLevel==='super'?'super':'hell');
+  }
+  function dBegin(){
+    if(dover)return;
+    if(dturn===0){
+      var ph=dPhase(dhand);
+      dSet((dlast?'轮到你出牌（可不出）':'轮到你先出牌')+(ph==='end'?' · ⚠️ 残局，喵喵已锁定牌路':''));
+      dRender();return;
+    }
+    dSet('喵喵思考中…','var(--muted)');dRender();
+    setTimeout(function(){
+      if(dover)return;
+      var mv=dAiChoose(dturn,dhand,dlast,{level:dLevel,seen:dSeen});
+      if(mv)dPlay(dturn,mv.cards);
+      else dPass(dturn);
+    },430);
+  }
+  function dNext(){if(dover)return;dturn=(dturn+1)%3;dBegin();}
+  function dPlay(seat,cards){
+    var keep={},i;
+    for(i=0;i<cards.length;i++)keep[cards[i].r+'_'+cards[i].s]=1;
+    dhand[seat]=dhand[seat].filter(function(c){return !keep[c.r+'_'+c.s];});
+    cards.forEach(function(c){dSeen[c.r]=(dSeen[c.r]||0)+1;});
+    dsel={};
+    dlast={owner:seat,cards:cards,combo:dCombo(cards)};dpasses=0;
+    if(!dhand[seat].length){
+      dover=true;
+      if(seat===0){
+        dSet('🎉 你赢了！正在进入看板…','var(--down)');
+        try{sessionStorage.setItem(KEY,'1');}catch(e){}
+        setTimeout(function(){dbox.classList.add('hide');unlock();},900);
+      }else{
+        dSet('🐱 喵喵农民先走完了，再来一局？','var(--red)');
+      }
+      dRender();return;
+    }
+    dRender();dNext();
+  }
+  function dPass(seat){
+    var owner=dlast?dlast.owner:seat,lead=false;
+    dpasses++;
+    if(dpasses>=2){dlast=null;dpasses=0;lead=true;}
+    dsel={};dRender();
+    if(lead){dturn=owner;dBegin();}else{dNext();}
+  }
+  dhandEl.addEventListener('click',function(e){
+    if(dover||dturn!==0)return;
+    var b=e.target.closest?e.target.closest('.ddz-card'):null;
+    if(!b)return;
+    var i=+b.getAttribute('data-i');
+    if(dsel[i])delete dsel[i];else dsel[i]=1;
+    dRender();
+  });
+  document.getElementById('ddzPlay').addEventListener('click',function(){
+    if(dover||dturn!==0)return;
+    var idx=[],k;for(k in dsel)idx.push(+k);
+    idx.sort(function(a,b){return a-b;});
+    var cards=idx.map(function(i){return dhand[0][i];});
+    var co=dCombo(cards);
+    if(!co){dSet('这组牌不成牌型，重新选，喵~','var(--red)');return;}
+    if(!dBeats(co,dlast&&dlast.combo)){dSet('压不过上家，换一组或点「不出」，喵~','var(--red)');return;}
+    dPlay(0,cards);
+  });
+  document.getElementById('ddzPass').addEventListener('click',function(){
+    if(dover||dturn!==0||!dlast||dlast.owner===0)return;
+    dSet('你选择不出','var(--muted)');dPass(0);
+  });
+  document.getElementById('ddzHint').addEventListener('click',function(){
+    if(dover||dturn!==0)return;
+    var all=dMoves(dhand[0]);
+    var cand=dlast?all.filter(function(x){return dBeats(x.combo,dlast.combo);}):all;
+    if(!cand.length){dSet('没有能压过的牌，点「不出」吧','var(--red)');return;}
+    cand.sort(function(a,b){return dScore(dhand[0],a)-dScore(dhand[0],b);});
+    dsel={};
+    cand[0].cards.forEach(function(c){dhand[0].forEach(function(h,i){if(h.r===c.r&&h.s===c.s)dsel[i]=1;});});
+    dSet('已为你选好一组牌，点「出牌」确认');dRender();
+  });
+  document.getElementById('ddzRestart').addEventListener('click',dDeal);
+  document.getElementById('ddzLevel').addEventListener('click',function(){
+    dLevel=dLevel==='super'?'hell':'super';dDeal();
+  });
+  document.getElementById('ddzBack').addEventListener('click',function(){
+    dbox.classList.add('hide');play.classList.remove('hide');
+  });
+  document.getElementById('gateUpgrade').addEventListener('click',function(){
+    play.classList.add('hide');quiz.classList.add('hide');
+    dbox.classList.remove('hide');dDeal();
+  });
+  reset();lock();
+})();
