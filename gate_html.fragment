@@ -1,0 +1,45 @@
+<div id="gate" class="gate-mask" role="dialog" aria-modal="true" aria-labelledby="gateQ">
+  <div class="gate-card" id="gateCard">
+    <div class="gate-cat">🐱⚔️</div>
+    <div class="gate-eyebrow">MEOW BOARD · 喵喵看板</div>
+    <h2 id="gateQ" class="gate-q">五子棋挑战</h2>
+    <p class="gate-hint">你执黑先手，战胜喵喵 AI 才能进入看板，喵~</p>
+    <div id="gatePlay">
+      <div id="gateStatus" class="gate-status" aria-live="polite">轮到你落子</div>
+      <div class="gate-board-wrap"><canvas id="gateBoard" width="372" height="372" aria-label="五子棋棋盘"></canvas></div>
+      <div class="gate-actions">
+        <button id="gateRestart" class="gate-btn ghost" type="button">重新开局</button>
+        <button id="gateGiveUp" class="gate-btn ghost" type="button">弃权答题</button>
+        <button id="gateUpgrade" class="gate-btn" type="button">升级难度 · 斗地主</button>
+      </div>
+    </div>
+    <div id="gateDdz" class="hide">
+      <div id="ddzStatus" class="gate-status" aria-live="polite">超级难 · 你是地主20张</div>
+      <div class="ddz-level-row">当前档位：<button id="ddzLevel" class="gate-btn level" type="button">超级难（残局AI）</button></div>
+      <div class="ddz-seat"><span>🐱 喵喵左（农民）</span><span id="ddzLeftCount"></span></div>
+      <div class="ddz-last" id="ddzLast">—</div>
+      <div class="ddz-seat"><span>🐱 喵喵右（农民）</span><span id="ddzRightCount"></span></div>
+      <div class="ddz-bottom">底牌：<span id="ddzBottom"></span></div>
+      <div id="ddzHand"></div>
+      <div class="gate-actions">
+        <button id="ddzPlay" class="gate-btn" type="button">出牌</button>
+        <button id="ddzPass" class="gate-btn ghost" type="button">不出</button>
+        <button id="ddzHint" class="gate-btn ghost" type="button">提示</button>
+        <button id="ddzRestart" class="gate-btn ghost" type="button">重新开局</button>
+        <button id="ddzBack" class="gate-btn ghost" type="button">返回五子棋</button>
+      </div>
+    </div>
+    <div id="gateQuiz" class="hide">
+      <div class="gate-quiz-q">你是谁的子民？</div>
+      <p class="gate-quiz-hint">不想下棋？答对这道题也能进入看板，喵~</p>
+      <form id="gateQuizForm" class="gate-form" autocomplete="off">
+        <input id="gateQuizInput" class="gate-input" type="text" placeholder="请输入答案" aria-label="答案" />
+        <button class="gate-btn" type="submit">进入</button>
+      </form>
+      <div id="gateQuizMsg" class="gate-msg" aria-live="polite"></div>
+      <div class="gate-actions">
+        <button id="gateBack" class="gate-btn ghost" type="button">返回棋盘</button>
+      </div>
+    </div>
+  </div>
+</div>
