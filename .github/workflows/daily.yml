@@ -1,0 +1,63 @@
+name: 可转债看板分钟级刷新
+
+on:
+  schedule:
+    # 每 5 分钟（GitHub 定时最小粒度；高峰期可能延迟数分钟）
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: cb-daily
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CB_BASE: ${{ github.workspace }}
+      JISILU_COOKIE: ${{ secrets.JISILU_COOKIE }}
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 校验 cookie 已配置
+        run: |
+          if [ -z "$JISILU_COOKIE" ]; then
+            echo "::error::未配置 JISILU_COOKIE，请在仓库 Settings → Secrets → Actions 添加"
+            exit 1
+          fi
+
+      - name: 一键刷新（cookie 预检→取数→计算→建页含进门游戏→自检→同步 publish）
+        run: |
+          python refresh_all.py
+          code=$?
+          if [ "$code" -eq 1 ]; then
+            echo "::error::刷新失败（cookie 失效/取数或自检未通过），已保留上一版页面，本次不发布"
+            exit 1
+          fi
+          echo "refresh exit code: $code (0=当日完整 / 2=降级口径)"
+
+      - name: 产物完整性检查
+        run: |
+          test -s publish/index.html || { echo "::error::publish/index.html 缺失或为空"; exit 1; }
+          echo "index.html bytes: $(wc -c < publish/index.html)"
+          grep -q "数据来源：集思录" publish/index.html || { echo "::error::页面缺少集思录口径标记，疑似残缺版"; exit 1; }
+          grep -q 'id="gateBoard"' publish/index.html || { echo "::error::页面缺少进门游戏片段"; exit 1; }
+          grep -q "每 30 秒自动刷新" publish/index.html || { echo "::error::页面缺少自动刷新标记"; exit 1; }
+
+      - name: 发布到 GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./publish
+          publish_branch: gh-pages
+          commit_message: "自动刷新可转债看板（分钟级）"
